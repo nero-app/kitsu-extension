@@ -31,6 +31,19 @@ declare pub fn get_series_info(
 ) -> Result[@types.Series, @types.Error_]
 
 ///|
+/// Retrieves a paginated list of series related to a given series, identified by its unique `series-id`.
+///
+/// * `series-id`: The unique identifier for the series whose related entries are to be fetched.
+/// * `cursor`: `none` to begin listing, or a cursor returned by the
+///   preceding call for the same `series-id`.
+///
+/// Fails with `error::not-found` if the series identifier is not recognized.
+declare pub fn get_related_series(
+  series_id : String,
+  cursor : String?,
+) -> Result[@types.RelatedSeriesPage, @types.Error_]
+
+///|
 /// Retrieves a paginated list of episodes for a given series, identified by its unique `series-id`.
 ///
 /// * `series-id`: The unique identifier for the series from which episodes are to be fetched.

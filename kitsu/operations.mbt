@@ -17,7 +17,7 @@ fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_] {
     #|  searchAnimeByTitle(title: $title, first: $first, after: $after) {
     #|    nodes {
     #|      id
-    #|      titles { translated romanized original }
+    #|      titles { canonical original romanized translated alternatives localized }
     #|      description(locales: ["en", "en_us", "en_jp", "ja_jp"])
     #|      posterImage { original { url } }
     #|      subtype
@@ -44,10 +44,49 @@ fn GetAnimeInfo::execute(self : GetAnimeInfo) -> Result[Json, @types.Error_] {
     #|query AnimeInfo($id: ID!) {
     #|  findAnimeById(id: $id) {
     #|    id
-    #|    titles { translated romanized original }
+    #|    titles { canonical original romanized translated alternatives localized }
     #|    description(locales: ["en", "en_us", "en_jp", "ja_jp"])
     #|    posterImage { original { url } }
     #|    subtype
+    #|  }
+    #|}
+  GraphQLRequest::new(query, self).send()
+}
+
+///|
+priv struct GetAnimeRelated {
+  id : String
+  first : Int32
+  after : KitsuNullableJson[String]
+} derive(ToJson)
+
+///|
+fn GetAnimeRelated::execute(
+  self : GetAnimeRelated,
+) -> Result[Json, @types.Error_] {
+  @logging.log(
+    @logging.Level::DEBUG,
+    GRAPHQL_LOG_CONTEXT,
+    "Executing AnimeRelated query.",
+  )
+  let query : String =
+    #|query AnimeRelated($id: ID!, $first: Int!, $after: String) {
+    #|  findAnimeById(id: $id) {
+    #|    relationships(first: $first, after: $after) {
+    #|      nodes {
+    #|        kind
+    #|        destination {
+    #|          ... on Anime {
+    #|            id
+    #|            titles { canonical original romanized translated alternatives localized }
+    #|            description(locales: ["en", "en_us", "en_jp", "ja_jp"])
+    #|            posterImage { original { url } }
+    #|            subtype
+    #|          }
+    #|        }
+    #|      }
+    #|      pageInfo { hasNextPage endCursor }
+    #|    }
     #|  }
     #|}
   GraphQLRequest::new(query, self).send()

@@ -4,7 +4,7 @@ const ENTRY_FRAGMENT : String =
   #|  id status progress rating reconsumeCount reconsuming notes
   #|  media {
   #|    id
-  #|    titles { translated romanized original }
+  #|    titles { canonical original romanized translated alternatives localized }
   #|    description(locales: ["en", "en_us", "en_jp", "ja_jp"])
   #|    posterImage { original { url } }
   #|    ... on Anime { subtype }

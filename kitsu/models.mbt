@@ -1,8 +1,11 @@
 ///|
 pub(all) struct KitsuTitlesJson {
+  canonical : KitsuNullableJson[String]?
   translated : KitsuNullableJson[String]
   romanized : KitsuNullableJson[String]
   original : KitsuNullableJson[String]
+  localized : Json?
+  alternatives : KitsuNullableJson[Array[String]]?
 } derive(FromJson)
 
 ///|
@@ -21,6 +24,35 @@ fn KitsuTitlesJson::preferred(self : KitsuTitlesJson) -> String? {
     }
   }
   None
+}
+
+///|
+fn KitsuTitlesJson::into_nero(self : KitsuTitlesJson) -> @types.Titles {
+  let canonical = self.canonical
+    .bind(value => value.to_option())
+    .filter(value => !value.is_empty())
+    .unwrap_or_else(() => self.preferred().unwrap_or(""))
+  let localized : Array[(String, String)] = []
+  if self.localized is Some(Object(entries)) {
+    for locale, value in entries {
+      if value is String(title) && !title.is_empty() {
+        localized.push((locale, title))
+      }
+    }
+  }
+  let alternatives = self.alternatives
+    .bind(value => value.to_option())
+    .unwrap_or([])
+    .iter()
+    .filter(value => !value.is_empty())
+    .collect()
+  @types.Titles::{
+    canonical,
+    original: self.original.to_option().filter(value => !value.is_empty()),
+    romanized: self.romanized.to_option().filter(value => !value.is_empty()),
+    localized,
+    alternatives,
+  }
 }
 
 ///|
@@ -161,6 +193,22 @@ priv struct KitsuInfoDataJson {
 } derive(FromJson(fields(find_anime_by_id(rename="findAnimeById"))))
 
 ///|
+priv struct KitsuRelationshipNodeJson {
+  kind : String
+  destination : Json
+} derive(FromJson)
+
+///|
+priv struct KitsuRelationshipsAnimeJson {
+  relationships : KitsuConnectionJson[KitsuRelationshipNodeJson]
+} derive(FromJson)
+
+///|
+priv struct KitsuRelationshipsDataJson {
+  find_anime_by_id : KitsuNullableJson[KitsuRelationshipsAnimeJson]
+} derive(FromJson(fields(find_anime_by_id(rename="findAnimeById"))))
+
+///|
 priv struct KitsuEpisodesAnimeJson {
   episodes : KitsuConnectionJson[KitsuEpisodeJson]
 } derive(FromJson)
@@ -267,13 +315,44 @@ fn KitsuImageJson::into_media_resource(
 pub fn KitsuSeriesJson::into_nero(self : KitsuSeriesJson) -> @types.Series {
   @types.Series::{
     id: self.id,
-    title: self.titles.preferred().unwrap_or(""),
+    titles: self.titles.into_nero(),
     poster_resource: self.poster_image
     .to_option()
     .bind(image => image.into_media_resource()),
     synopsis: self.description.preferred(),
     type_: self.subtype.bind(value => value.to_option()),
   }
+}
+
+///|
+fn parse_relation_type(kind : String) -> @types.RelationType? {
+  match kind {
+    "SEQUEL" => Some(@types.RelationType::SEQUEL)
+    "PREQUEL" => Some(@types.RelationType::PREQUEL)
+    "SIDE_STORY" => Some(@types.RelationType::SIDE_STORY)
+    "PARENT_STORY" | "FULL_STORY" => Some(@types.RelationType::PARENT_STORY)
+    "SUMMARY" => Some(@types.RelationType::SUMMARY)
+    "ALTERNATIVE_SETTING" | "ALTERNATIVE_VERSION" =>
+      Some(@types.RelationType::ALTERNATIVE)
+    "SPINOFF" => Some(@types.RelationType::SPIN_OFF)
+    "ADAPTATION" => Some(@types.RelationType::ADAPTATION)
+    "CHARACTER" => Some(@types.RelationType::CHARACTER)
+    "OTHER" => Some(@types.RelationType::OTHER)
+    _ => None
+  }
+}
+
+///|
+fn KitsuRelationshipNodeJson::into_nero(
+  self : KitsuRelationshipNodeJson,
+) -> @types.RelatedSeries? {
+  let series : KitsuSeriesJson = @json.from_json(self.destination) catch {
+    _ => return None
+  }
+  Some(@types.RelatedSeries::{
+    series: series.into_nero(),
+    relation: parse_relation_type(self.kind),
+  })
 }
 
 ///|
@@ -318,6 +397,26 @@ fn @types.SeriesPage::from_json(
   .map(page => {
     let (series, cursor) = page
     @types.SeriesPage::{ series, cursor, }
+  })
+}
+
+///|
+fn @types.RelatedSeriesPage::from_json(
+  json : Json,
+  cursor : String?,
+) -> Result[@types.RelatedSeriesPage, @types.Error_] {
+  let data : KitsuRelationshipsDataJson = match decode_response(json) {
+    Ok(data) => data
+    Err(error) => return Err(error)
+  }
+  guard data.find_anime_by_id.to_option() is Some(anime) else {
+    return Err(@types.Error_::NotFound)
+  }
+  anime.relationships
+  .paginate(cursor, item => item.into_nero())
+  .map(page => {
+    let (series, cursor) = page
+    @types.RelatedSeriesPage::{ series, cursor, }
   })
 }
 

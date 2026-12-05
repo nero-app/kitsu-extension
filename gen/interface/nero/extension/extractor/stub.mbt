@@ -20,6 +20,14 @@ pub fn get_series_info(
 }
 
 ///|
+pub fn get_related_series(
+  series_id : String,
+  cursor : String?,
+) -> Result[@types.RelatedSeriesPage, @types.Error_] {
+  @kitsu.get_related_series(series_id, cursor)
+}
+
+///|
 pub fn get_series_episodes(
   series_id : String,
   cursor : String?,

@@ -64,6 +64,43 @@ pub fn get_series_info(
 }
 
 ///|
+pub fn get_related_series(
+  series_id : String,
+  cursor : String?,
+) -> Result[@types.RelatedSeriesPage, @types.Error_] {
+  let operation = GetAnimeRelated::{
+    id: series_id,
+    first: PAGE_SIZE,
+    after: KitsuNullableJson::from_option(cursor),
+  }
+  operation
+  .execute()
+  .bind(json => {
+    @types.RelatedSeriesPage::from_json(json, cursor)
+    .map(page => {
+      @logging.log(
+        @logging.Level::TRACE,
+        GRAPHQL_LOG_CONTEXT,
+        "Loaded \{page.series.length()} related series for anime \{series_id}; more pages: \{page.cursor is Some(_)}.",
+      )
+      page
+    })
+    .map_err(error => {
+      @logging.log(
+        if error is @types.Error_::NotFound {
+          @logging.Level::DEBUG
+        } else {
+          @logging.Level::WARN
+        },
+        GRAPHQL_LOG_CONTEXT,
+        "Could not read AnimeRelated for anime \{series_id}: \{@debug.to_string(error)}.",
+      )
+      error
+    })
+  })
+}
+
+///|
 pub fn get_series_episodes(
   series_id : String,
   cursor : String?,

@@ -30,10 +30,24 @@ pub(all) enum MediaResource {
 pub extend MediaResource with Debug::{to_repr}
 
 ///|
+/// Represents the collection of titles associated with a series.
+pub(all) struct Titles {
+  canonical : String
+  original : String?
+  romanized : String?
+  localized : Array[(String, String)]
+  alternatives : Array[String]
+} derive(Debug)
+
+///|
+#deprecated
+pub extend Titles with Debug::{to_repr}
+
+///|
 /// Represents a series with its basic details.
 pub(all) struct Series {
   id : String
-  title : String
+  titles : Titles
   poster_resource : MediaResource?
   synopsis : String?
   type_ : String?
@@ -42,6 +56,80 @@ pub(all) struct Series {
 ///|
 #deprecated
 pub extend Series with Debug::{to_repr}
+
+///|
+/// Represents the relationship between a series and a related series.
+pub(all) enum RelationType {
+  SEQUEL
+  PREQUEL
+  SIDE_STORY
+  PARENT_STORY
+  SUMMARY
+  ALTERNATIVE
+  SPIN_OFF
+  ADAPTATION
+  CHARACTER
+  OTHER
+} derive(Debug)
+
+///|
+#deprecated
+pub extend RelationType with Debug::{to_repr}
+
+///|
+pub fn RelationType::ordinal(self : RelationType) -> Int32 {
+  match self {
+    SEQUEL => 0
+    PREQUEL => 1
+    SIDE_STORY => 2
+    PARENT_STORY => 3
+    SUMMARY => 4
+    ALTERNATIVE => 5
+    SPIN_OFF => 6
+    ADAPTATION => 7
+    CHARACTER => 8
+    OTHER => 9
+  }
+}
+
+///|
+pub fn RelationType::from(self : Int32) -> RelationType {
+  match self {
+    0 => SEQUEL
+    1 => PREQUEL
+    2 => SIDE_STORY
+    3 => PARENT_STORY
+    4 => SUMMARY
+    5 => ALTERNATIVE
+    6 => SPIN_OFF
+    7 => ADAPTATION
+    8 => CHARACTER
+    9 => OTHER
+    _ => panic()
+  }
+}
+
+///|
+/// Represents a series related to another series, along with the relationship type.
+pub(all) struct RelatedSeries {
+  series : Series
+  relation : RelationType?
+} derive(Debug)
+
+///|
+#deprecated
+pub extend RelatedSeries with Debug::{to_repr}
+
+///|
+/// Represents a page of related series results, including pagination information.
+pub(all) struct RelatedSeriesPage {
+  series : Array[RelatedSeries]
+  cursor : String?
+} derive(Debug)
+
+///|
+#deprecated
+pub extend RelatedSeriesPage with Debug::{to_repr}
 
 ///|
 /// Represents a page of series results, including pagination information.

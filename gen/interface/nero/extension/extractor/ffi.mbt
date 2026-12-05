@@ -851,20 +851,20 @@ pub fn wasmExportSearch(
     Ok(payload) => {
       mbt_ffi_store8(return_area + 0, 0)
 
-      let address = mbt_ffi_malloc(payload.series.length() * 56)
-      for index18 = 0; index18 < payload.series.length(); index18 = index18 + 1 {
-        let iter_elem : @types.Series = payload.series[index18]
-        let iter_base = address + index18 * 56
+      let address30 = mbt_ffi_malloc(payload.series.length() * 96)
+      for index31 = 0; index31 < payload.series.length(); index31 = index31 + 1 {
+        let iter_elem : @types.Series = payload.series[index31]
+        let iter_base = address30 + index31 * 96
 
         let ptr = mbt_ffi_str2ptr(iter_elem.id)
         mbt_ffi_store32(iter_base + 4, iter_elem.id.length())
         mbt_ffi_store32(iter_base + 0, ptr)
 
-        let ptr6 = mbt_ffi_str2ptr(iter_elem.title)
-        mbt_ffi_store32(iter_base + 12, iter_elem.title.length())
+        let ptr6 = mbt_ffi_str2ptr(iter_elem.titles.canonical)
+        mbt_ffi_store32(iter_base + 12, iter_elem.titles.canonical.length())
         mbt_ffi_store32(iter_base + 8, ptr6)
 
-        match iter_elem.poster_resource {
+        match iter_elem.titles.original {
           None => {
             mbt_ffi_store8(iter_base + 16, 0)
 
@@ -873,21 +873,89 @@ pub fn wasmExportSearch(
           Some(payload8) => {
             mbt_ffi_store8(iter_base + 16, 1)
 
-            match payload8 {
-              HttpRequest(payload9) => {
-                mbt_ffi_store8(iter_base + 20, 0)
+            let ptr9 = mbt_ffi_str2ptr(payload8)
+            mbt_ffi_store32(iter_base + 24, payload8.length())
+            mbt_ffi_store32(iter_base + 20, ptr9)
 
-                let @types0.OutgoingRequest(handle) = payload9
-                mbt_ffi_store32(iter_base + 24, handle)
+            ()
+          }
+        }
+
+        match iter_elem.titles.romanized {
+          None => {
+            mbt_ffi_store8(iter_base + 28, 0)
+
+            ()
+          }
+          Some(payload11) => {
+            mbt_ffi_store8(iter_base + 28, 1)
+
+            let ptr12 = mbt_ffi_str2ptr(payload11)
+            mbt_ffi_store32(iter_base + 36, payload11.length())
+            mbt_ffi_store32(iter_base + 32, ptr12)
+
+            ()
+          }
+        }
+
+        let address = mbt_ffi_malloc(iter_elem.titles.localized.length() * 16)
+        for index15 = 0
+            index15 < iter_elem.titles.localized.length()
+            index15 = index15 + 1 {
+          let iter_elem : (String, String) = iter_elem.titles.localized[index15]
+          let iter_base = address + index15 * 16
+
+          let ptr13 = mbt_ffi_str2ptr(iter_elem.0)
+          mbt_ffi_store32(iter_base + 4, iter_elem.0.length())
+          mbt_ffi_store32(iter_base + 0, ptr13)
+
+          let ptr14 = mbt_ffi_str2ptr(iter_elem.1)
+          mbt_ffi_store32(iter_base + 12, iter_elem.1.length())
+          mbt_ffi_store32(iter_base + 8, ptr14)
+        }
+        mbt_ffi_store32(iter_base + 44, iter_elem.titles.localized.length())
+        mbt_ffi_store32(iter_base + 40, address)
+
+        let address17 = mbt_ffi_malloc(
+          iter_elem.titles.alternatives.length() * 8,
+        )
+        for index18 = 0
+            index18 < iter_elem.titles.alternatives.length()
+            index18 = index18 + 1 {
+          let iter_elem : String = iter_elem.titles.alternatives[index18]
+          let iter_base = address17 + index18 * 8
+
+          let ptr16 = mbt_ffi_str2ptr(iter_elem)
+          mbt_ffi_store32(iter_base + 4, iter_elem.length())
+          mbt_ffi_store32(iter_base + 0, ptr16)
+        }
+        mbt_ffi_store32(iter_base + 52, iter_elem.titles.alternatives.length())
+        mbt_ffi_store32(iter_base + 48, address17)
+
+        match iter_elem.poster_resource {
+          None => {
+            mbt_ffi_store8(iter_base + 56, 0)
+
+            ()
+          }
+          Some(payload20) => {
+            mbt_ffi_store8(iter_base + 56, 1)
+
+            match payload20 {
+              HttpRequest(payload21) => {
+                mbt_ffi_store8(iter_base + 60, 0)
+
+                let @types0.OutgoingRequest(handle) = payload21
+                mbt_ffi_store32(iter_base + 64, handle)
 
                 ()
               }
-              MagnetUri(payload10) => {
-                mbt_ffi_store8(iter_base + 20, 1)
+              MagnetUri(payload22) => {
+                mbt_ffi_store8(iter_base + 60, 1)
 
-                let ptr11 = mbt_ffi_str2ptr(payload10)
-                mbt_ffi_store32(iter_base + 28, payload10.length())
-                mbt_ffi_store32(iter_base + 24, ptr11)
+                let ptr23 = mbt_ffi_str2ptr(payload22)
+                mbt_ffi_store32(iter_base + 68, payload22.length())
+                mbt_ffi_store32(iter_base + 64, ptr23)
 
                 ()
               }
@@ -899,16 +967,16 @@ pub fn wasmExportSearch(
 
         match iter_elem.synopsis {
           None => {
-            mbt_ffi_store8(iter_base + 32, 0)
+            mbt_ffi_store8(iter_base + 72, 0)
 
             ()
           }
-          Some(payload13) => {
-            mbt_ffi_store8(iter_base + 32, 1)
+          Some(payload25) => {
+            mbt_ffi_store8(iter_base + 72, 1)
 
-            let ptr14 = mbt_ffi_str2ptr(payload13)
-            mbt_ffi_store32(iter_base + 40, payload13.length())
-            mbt_ffi_store32(iter_base + 36, ptr14)
+            let ptr26 = mbt_ffi_str2ptr(payload25)
+            mbt_ffi_store32(iter_base + 80, payload25.length())
+            mbt_ffi_store32(iter_base + 76, ptr26)
 
             ()
           }
@@ -916,23 +984,23 @@ pub fn wasmExportSearch(
 
         match iter_elem.type_ {
           None => {
-            mbt_ffi_store8(iter_base + 44, 0)
+            mbt_ffi_store8(iter_base + 84, 0)
 
             ()
           }
-          Some(payload16) => {
-            mbt_ffi_store8(iter_base + 44, 1)
+          Some(payload28) => {
+            mbt_ffi_store8(iter_base + 84, 1)
 
-            let ptr17 = mbt_ffi_str2ptr(payload16)
-            mbt_ffi_store32(iter_base + 52, payload16.length())
-            mbt_ffi_store32(iter_base + 48, ptr17)
+            let ptr29 = mbt_ffi_str2ptr(payload28)
+            mbt_ffi_store32(iter_base + 92, payload28.length())
+            mbt_ffi_store32(iter_base + 88, ptr29)
 
             ()
           }
         }
       }
       mbt_ffi_store32(return_area + 12, payload.series.length())
-      mbt_ffi_store32(return_area + 8, address)
+      mbt_ffi_store32(return_area + 8, address30)
 
       match payload.cursor {
         None => {
@@ -940,12 +1008,12 @@ pub fn wasmExportSearch(
 
           ()
         }
-        Some(payload20) => {
+        Some(payload33) => {
           mbt_ffi_store8(return_area + 16, 1)
 
-          let ptr21 = mbt_ffi_str2ptr(payload20)
-          mbt_ffi_store32(return_area + 24, payload20.length())
-          mbt_ffi_store32(return_area + 20, ptr21)
+          let ptr34 = mbt_ffi_str2ptr(payload33)
+          mbt_ffi_store32(return_area + 24, payload33.length())
+          mbt_ffi_store32(return_area + 20, ptr34)
 
           ()
         }
@@ -953,10 +1021,10 @@ pub fn wasmExportSearch(
 
       ()
     }
-    Err(payload22) => {
+    Err(payload35) => {
       mbt_ffi_store8(return_area + 0, 1)
 
-      match payload22 {
+      match payload35 {
         NotFound => {
           mbt_ffi_store8(return_area + 8, 0)
 
@@ -972,46 +1040,46 @@ pub fn wasmExportSearch(
 
           ()
         }
-        Http(payload26) => {
+        Http(payload39) => {
           mbt_ffi_store8(return_area + 8, 3)
 
-          match payload26 {
+          match payload39 {
             DnsTimeout => {
               mbt_ffi_store8(return_area + 16, 0)
 
               ()
             }
-            DnsError(payload28) => {
+            DnsError(payload41) => {
               mbt_ffi_store8(return_area + 16, 1)
 
-              match payload28.rcode {
+              match payload41.rcode {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload30) => {
+                Some(payload43) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr31 = mbt_ffi_str2ptr(payload30)
-                  mbt_ffi_store32(return_area + 32, payload30.length())
-                  mbt_ffi_store32(return_area + 28, ptr31)
+                  let ptr44 = mbt_ffi_str2ptr(payload43)
+                  mbt_ffi_store32(return_area + 32, payload43.length())
+                  mbt_ffi_store32(return_area + 28, ptr44)
 
                   ()
                 }
               }
 
-              match payload28.info_code {
+              match payload41.info_code {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload33) => {
+                Some(payload46) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store16(
                     return_area + 38,
-                    payload33.reinterpret_as_int(),
+                    payload46.reinterpret_as_int(),
                   )
 
                   ()
@@ -1080,35 +1148,35 @@ pub fn wasmExportSearch(
 
               ()
             }
-            TlsAlertReceived(payload46) => {
+            TlsAlertReceived(payload59) => {
               mbt_ffi_store8(return_area + 16, 14)
 
-              match payload46.alert_id {
+              match payload59.alert_id {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload48) => {
+                Some(payload61) => {
                   mbt_ffi_store8(return_area + 24, 1)
-                  mbt_ffi_store8(return_area + 25, payload48.to_int())
+                  mbt_ffi_store8(return_area + 25, payload61.to_int())
 
                   ()
                 }
               }
 
-              match payload46.alert_message {
+              match payload59.alert_message {
                 None => {
                   mbt_ffi_store8(return_area + 28, 0)
 
                   ()
                 }
-                Some(payload50) => {
+                Some(payload63) => {
                   mbt_ffi_store8(return_area + 28, 1)
 
-                  let ptr51 = mbt_ffi_str2ptr(payload50)
-                  mbt_ffi_store32(return_area + 36, payload50.length())
-                  mbt_ffi_store32(return_area + 32, ptr51)
+                  let ptr64 = mbt_ffi_str2ptr(payload63)
+                  mbt_ffi_store32(return_area + 36, payload63.length())
+                  mbt_ffi_store32(return_area + 32, ptr64)
 
                   ()
                 }
@@ -1126,20 +1194,20 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpRequestBodySize(payload54) => {
+            HttpRequestBodySize(payload67) => {
               mbt_ffi_store8(return_area + 16, 17)
 
-              match payload54 {
+              match payload67 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload56) => {
+                Some(payload69) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store64(
                     return_area + 32,
-                    payload56.reinterpret_as_int64(),
+                    payload69.reinterpret_as_int64(),
                   )
 
                   ()
@@ -1163,20 +1231,20 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpRequestHeaderSectionSize(payload60) => {
+            HttpRequestHeaderSectionSize(payload73) => {
               mbt_ffi_store8(return_area + 16, 21)
 
-              match payload60 {
+              match payload73 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload62) => {
+                Some(payload75) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store32(
                     return_area + 28,
-                    payload62.reinterpret_as_int(),
+                    payload75.reinterpret_as_int(),
                   )
 
                   ()
@@ -1185,46 +1253,46 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpRequestHeaderSize(payload63) => {
+            HttpRequestHeaderSize(payload76) => {
               mbt_ffi_store8(return_area + 16, 22)
 
-              match payload63 {
+              match payload76 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload65) => {
+                Some(payload78) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  match payload65.field_name {
+                  match payload78.field_name {
                     None => {
                       mbt_ffi_store8(return_area + 28, 0)
 
                       ()
                     }
-                    Some(payload67) => {
+                    Some(payload80) => {
                       mbt_ffi_store8(return_area + 28, 1)
 
-                      let ptr68 = mbt_ffi_str2ptr(payload67)
-                      mbt_ffi_store32(return_area + 36, payload67.length())
-                      mbt_ffi_store32(return_area + 32, ptr68)
+                      let ptr81 = mbt_ffi_str2ptr(payload80)
+                      mbt_ffi_store32(return_area + 36, payload80.length())
+                      mbt_ffi_store32(return_area + 32, ptr81)
 
                       ()
                     }
                   }
 
-                  match payload65.field_size {
+                  match payload78.field_size {
                     None => {
                       mbt_ffi_store8(return_area + 40, 0)
 
                       ()
                     }
-                    Some(payload70) => {
+                    Some(payload83) => {
                       mbt_ffi_store8(return_area + 40, 1)
                       mbt_ffi_store32(
                         return_area + 44,
-                        payload70.reinterpret_as_int(),
+                        payload83.reinterpret_as_int(),
                       )
 
                       ()
@@ -1237,20 +1305,20 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpRequestTrailerSectionSize(payload71) => {
+            HttpRequestTrailerSectionSize(payload84) => {
               mbt_ffi_store8(return_area + 16, 23)
 
-              match payload71 {
+              match payload84 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload73) => {
+                Some(payload86) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store32(
                     return_area + 28,
-                    payload73.reinterpret_as_int(),
+                    payload86.reinterpret_as_int(),
                   )
 
                   ()
@@ -1259,37 +1327,37 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpRequestTrailerSize(payload74) => {
+            HttpRequestTrailerSize(payload87) => {
               mbt_ffi_store8(return_area + 16, 24)
 
-              match payload74.field_name {
+              match payload87.field_name {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload76) => {
+                Some(payload89) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr77 = mbt_ffi_str2ptr(payload76)
-                  mbt_ffi_store32(return_area + 32, payload76.length())
-                  mbt_ffi_store32(return_area + 28, ptr77)
+                  let ptr90 = mbt_ffi_str2ptr(payload89)
+                  mbt_ffi_store32(return_area + 32, payload89.length())
+                  mbt_ffi_store32(return_area + 28, ptr90)
 
                   ()
                 }
               }
 
-              match payload74.field_size {
+              match payload87.field_size {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload79) => {
+                Some(payload92) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store32(
                     return_area + 40,
-                    payload79.reinterpret_as_int(),
+                    payload92.reinterpret_as_int(),
                   )
 
                   ()
@@ -1303,20 +1371,20 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpResponseHeaderSectionSize(payload81) => {
+            HttpResponseHeaderSectionSize(payload94) => {
               mbt_ffi_store8(return_area + 16, 26)
 
-              match payload81 {
+              match payload94 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload83) => {
+                Some(payload96) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store32(
                     return_area + 28,
-                    payload83.reinterpret_as_int(),
+                    payload96.reinterpret_as_int(),
                   )
 
                   ()
@@ -1325,37 +1393,37 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpResponseHeaderSize(payload84) => {
+            HttpResponseHeaderSize(payload97) => {
               mbt_ffi_store8(return_area + 16, 27)
 
-              match payload84.field_name {
+              match payload97.field_name {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload86) => {
+                Some(payload99) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr87 = mbt_ffi_str2ptr(payload86)
-                  mbt_ffi_store32(return_area + 32, payload86.length())
-                  mbt_ffi_store32(return_area + 28, ptr87)
+                  let ptr100 = mbt_ffi_str2ptr(payload99)
+                  mbt_ffi_store32(return_area + 32, payload99.length())
+                  mbt_ffi_store32(return_area + 28, ptr100)
 
                   ()
                 }
               }
 
-              match payload84.field_size {
+              match payload97.field_size {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload89) => {
+                Some(payload102) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store32(
                     return_area + 40,
-                    payload89.reinterpret_as_int(),
+                    payload102.reinterpret_as_int(),
                   )
 
                   ()
@@ -1364,20 +1432,20 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpResponseBodySize(payload90) => {
+            HttpResponseBodySize(payload103) => {
               mbt_ffi_store8(return_area + 16, 28)
 
-              match payload90 {
+              match payload103 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload92) => {
+                Some(payload105) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store64(
                     return_area + 32,
-                    payload92.reinterpret_as_int64(),
+                    payload105.reinterpret_as_int64(),
                   )
 
                   ()
@@ -1386,91 +1454,8 @@ pub fn wasmExportSearch(
 
               ()
             }
-            HttpResponseTrailerSectionSize(payload93) => {
+            HttpResponseTrailerSectionSize(payload106) => {
               mbt_ffi_store8(return_area + 16, 29)
-
-              match payload93 {
-                None => {
-                  mbt_ffi_store8(return_area + 24, 0)
-
-                  ()
-                }
-                Some(payload95) => {
-                  mbt_ffi_store8(return_area + 24, 1)
-                  mbt_ffi_store32(
-                    return_area + 28,
-                    payload95.reinterpret_as_int(),
-                  )
-
-                  ()
-                }
-              }
-
-              ()
-            }
-            HttpResponseTrailerSize(payload96) => {
-              mbt_ffi_store8(return_area + 16, 30)
-
-              match payload96.field_name {
-                None => {
-                  mbt_ffi_store8(return_area + 24, 0)
-
-                  ()
-                }
-                Some(payload98) => {
-                  mbt_ffi_store8(return_area + 24, 1)
-
-                  let ptr99 = mbt_ffi_str2ptr(payload98)
-                  mbt_ffi_store32(return_area + 32, payload98.length())
-                  mbt_ffi_store32(return_area + 28, ptr99)
-
-                  ()
-                }
-              }
-
-              match payload96.field_size {
-                None => {
-                  mbt_ffi_store8(return_area + 36, 0)
-
-                  ()
-                }
-                Some(payload101) => {
-                  mbt_ffi_store8(return_area + 36, 1)
-                  mbt_ffi_store32(
-                    return_area + 40,
-                    payload101.reinterpret_as_int(),
-                  )
-
-                  ()
-                }
-              }
-
-              ()
-            }
-            HttpResponseTransferCoding(payload102) => {
-              mbt_ffi_store8(return_area + 16, 31)
-
-              match payload102 {
-                None => {
-                  mbt_ffi_store8(return_area + 24, 0)
-
-                  ()
-                }
-                Some(payload104) => {
-                  mbt_ffi_store8(return_area + 24, 1)
-
-                  let ptr105 = mbt_ffi_str2ptr(payload104)
-                  mbt_ffi_store32(return_area + 32, payload104.length())
-                  mbt_ffi_store32(return_area + 28, ptr105)
-
-                  ()
-                }
-              }
-
-              ()
-            }
-            HttpResponseContentCoding(payload106) => {
-              mbt_ffi_store8(return_area + 16, 32)
 
               match payload106 {
                 None => {
@@ -1480,10 +1465,93 @@ pub fn wasmExportSearch(
                 }
                 Some(payload108) => {
                   mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store32(
+                    return_area + 28,
+                    payload108.reinterpret_as_int(),
+                  )
 
-                  let ptr109 = mbt_ffi_str2ptr(payload108)
-                  mbt_ffi_store32(return_area + 32, payload108.length())
-                  mbt_ffi_store32(return_area + 28, ptr109)
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseTrailerSize(payload109) => {
+              mbt_ffi_store8(return_area + 16, 30)
+
+              match payload109.field_name {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload111) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr112 = mbt_ffi_str2ptr(payload111)
+                  mbt_ffi_store32(return_area + 32, payload111.length())
+                  mbt_ffi_store32(return_area + 28, ptr112)
+
+                  ()
+                }
+              }
+
+              match payload109.field_size {
+                None => {
+                  mbt_ffi_store8(return_area + 36, 0)
+
+                  ()
+                }
+                Some(payload114) => {
+                  mbt_ffi_store8(return_area + 36, 1)
+                  mbt_ffi_store32(
+                    return_area + 40,
+                    payload114.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseTransferCoding(payload115) => {
+              mbt_ffi_store8(return_area + 16, 31)
+
+              match payload115 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload117) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr118 = mbt_ffi_str2ptr(payload117)
+                  mbt_ffi_store32(return_area + 32, payload117.length())
+                  mbt_ffi_store32(return_area + 28, ptr118)
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseContentCoding(payload119) => {
+              mbt_ffi_store8(return_area + 16, 32)
+
+              match payload119 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload121) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr122 = mbt_ffi_str2ptr(payload121)
+                  mbt_ffi_store32(return_area + 32, payload121.length())
+                  mbt_ffi_store32(return_area + 28, ptr122)
 
                   ()
                 }
@@ -1516,21 +1584,21 @@ pub fn wasmExportSearch(
 
               ()
             }
-            InternalError(payload115) => {
+            InternalError(payload128) => {
               mbt_ffi_store8(return_area + 16, 38)
 
-              match payload115 {
+              match payload128 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload117) => {
+                Some(payload130) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr118 = mbt_ffi_str2ptr(payload117)
-                  mbt_ffi_store32(return_area + 32, payload117.length())
-                  mbt_ffi_store32(return_area + 28, ptr118)
+                  let ptr131 = mbt_ffi_str2ptr(payload130)
+                  mbt_ffi_store32(return_area + 32, payload130.length())
+                  mbt_ffi_store32(return_area + 28, ptr131)
 
                   ()
                 }
@@ -1542,21 +1610,21 @@ pub fn wasmExportSearch(
 
           ()
         }
-        Other(payload119) => {
+        Other(payload132) => {
           mbt_ffi_store8(return_area + 8, 4)
 
-          match payload119 {
+          match payload132 {
             None => {
               mbt_ffi_store8(return_area + 16, 0)
 
               ()
             }
-            Some(payload121) => {
+            Some(payload134) => {
               mbt_ffi_store8(return_area + 16, 1)
 
-              let ptr122 = mbt_ffi_str2ptr(payload121)
-              mbt_ffi_store32(return_area + 24, payload121.length())
-              mbt_ffi_store32(return_area + 20, ptr122)
+              let ptr135 = mbt_ffi_str2ptr(payload134)
+              mbt_ffi_store32(return_area + 24, payload134.length())
+              mbt_ffi_store32(return_area + 20, ptr135)
 
               ()
             }
@@ -1578,31 +1646,58 @@ pub fn wasmExportSearch(
 pub fn wasmExportSearchPostReturn(p0 : Int32) -> Unit {
   match mbt_ffi_load8_u(p0 + 0) {
     0 => {
-      for index = 0; index < mbt_ffi_load32(p0 + 12); index = index + 1 {
-        let iter_base = mbt_ffi_load32(p0 + 8) + index * 56
+      for index1 = 0; index1 < mbt_ffi_load32(p0 + 12); index1 = index1 + 1 {
+        let iter_base = mbt_ffi_load32(p0 + 8) + index1 * 96
         mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
         mbt_ffi_free(mbt_ffi_load32(iter_base + 8))
 
         match mbt_ffi_load8_u(iter_base + 16) {
           0 => ()
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 20))
+          _ => panic()
+        }
+
+        match mbt_ffi_load8_u(iter_base + 28) {
+          0 => ()
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 32))
+          _ => panic()
+        }
+
+        for index = 0; index < mbt_ffi_load32(iter_base + 44); index = index + 1 {
+          let iter_base = mbt_ffi_load32(iter_base + 40) + index * 16
+          mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+          mbt_ffi_free(mbt_ffi_load32(iter_base + 8))
+        }
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 40))
+
+        for index0 = 0
+            index0 < mbt_ffi_load32(iter_base + 52)
+            index0 = index0 + 1 {
+          let iter_base = mbt_ffi_load32(iter_base + 48) + index0 * 8
+          mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+        }
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 48))
+
+        match mbt_ffi_load8_u(iter_base + 56) {
+          0 => ()
           1 =>
-            match mbt_ffi_load8_u(iter_base + 20) {
+            match mbt_ffi_load8_u(iter_base + 60) {
               0 => ()
-              1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 24))
+              1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 64))
               _ => panic()
             }
           _ => panic()
         }
 
-        match mbt_ffi_load8_u(iter_base + 32) {
+        match mbt_ffi_load8_u(iter_base + 72) {
           0 => ()
-          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 36))
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 76))
           _ => panic()
         }
 
-        match mbt_ffi_load8_u(iter_base + 44) {
+        match mbt_ffi_load8_u(iter_base + 84) {
           0 => ()
-          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 48))
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 88))
           _ => panic()
         }
       }
@@ -1730,7 +1825,7 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
   let result = mbt_ffi_ptr2str(p0, p1)
 
   let result0 : Result[@types.Series, @types.Error_] = get_series_info(result)
-  let return_area = mbt_ffi_malloc(64)
+  let return_area = mbt_ffi_malloc(104)
 
   match result0 {
     Ok(payload) => {
@@ -1740,11 +1835,11 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
       mbt_ffi_store32(return_area + 12, payload.id.length())
       mbt_ffi_store32(return_area + 8, ptr)
 
-      let ptr1 = mbt_ffi_str2ptr(payload.title)
-      mbt_ffi_store32(return_area + 20, payload.title.length())
+      let ptr1 = mbt_ffi_str2ptr(payload.titles.canonical)
+      mbt_ffi_store32(return_area + 20, payload.titles.canonical.length())
       mbt_ffi_store32(return_area + 16, ptr1)
 
-      match payload.poster_resource {
+      match payload.titles.original {
         None => {
           mbt_ffi_store8(return_area + 24, 0)
 
@@ -1753,21 +1848,87 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
         Some(payload3) => {
           mbt_ffi_store8(return_area + 24, 1)
 
-          match payload3 {
-            HttpRequest(payload4) => {
-              mbt_ffi_store8(return_area + 28, 0)
+          let ptr4 = mbt_ffi_str2ptr(payload3)
+          mbt_ffi_store32(return_area + 32, payload3.length())
+          mbt_ffi_store32(return_area + 28, ptr4)
 
-              let @types0.OutgoingRequest(handle) = payload4
-              mbt_ffi_store32(return_area + 32, handle)
+          ()
+        }
+      }
+
+      match payload.titles.romanized {
+        None => {
+          mbt_ffi_store8(return_area + 36, 0)
+
+          ()
+        }
+        Some(payload6) => {
+          mbt_ffi_store8(return_area + 36, 1)
+
+          let ptr7 = mbt_ffi_str2ptr(payload6)
+          mbt_ffi_store32(return_area + 44, payload6.length())
+          mbt_ffi_store32(return_area + 40, ptr7)
+
+          ()
+        }
+      }
+
+      let address = mbt_ffi_malloc(payload.titles.localized.length() * 16)
+      for index = 0
+          index < payload.titles.localized.length()
+          index = index + 1 {
+        let iter_elem : (String, String) = payload.titles.localized[index]
+        let iter_base = address + index * 16
+
+        let ptr8 = mbt_ffi_str2ptr(iter_elem.0)
+        mbt_ffi_store32(iter_base + 4, iter_elem.0.length())
+        mbt_ffi_store32(iter_base + 0, ptr8)
+
+        let ptr9 = mbt_ffi_str2ptr(iter_elem.1)
+        mbt_ffi_store32(iter_base + 12, iter_elem.1.length())
+        mbt_ffi_store32(iter_base + 8, ptr9)
+      }
+      mbt_ffi_store32(return_area + 52, payload.titles.localized.length())
+      mbt_ffi_store32(return_area + 48, address)
+
+      let address11 = mbt_ffi_malloc(payload.titles.alternatives.length() * 8)
+      for index12 = 0
+          index12 < payload.titles.alternatives.length()
+          index12 = index12 + 1 {
+        let iter_elem : String = payload.titles.alternatives[index12]
+        let iter_base = address11 + index12 * 8
+
+        let ptr10 = mbt_ffi_str2ptr(iter_elem)
+        mbt_ffi_store32(iter_base + 4, iter_elem.length())
+        mbt_ffi_store32(iter_base + 0, ptr10)
+      }
+      mbt_ffi_store32(return_area + 60, payload.titles.alternatives.length())
+      mbt_ffi_store32(return_area + 56, address11)
+
+      match payload.poster_resource {
+        None => {
+          mbt_ffi_store8(return_area + 64, 0)
+
+          ()
+        }
+        Some(payload14) => {
+          mbt_ffi_store8(return_area + 64, 1)
+
+          match payload14 {
+            HttpRequest(payload15) => {
+              mbt_ffi_store8(return_area + 68, 0)
+
+              let @types0.OutgoingRequest(handle) = payload15
+              mbt_ffi_store32(return_area + 72, handle)
 
               ()
             }
-            MagnetUri(payload5) => {
-              mbt_ffi_store8(return_area + 28, 1)
+            MagnetUri(payload16) => {
+              mbt_ffi_store8(return_area + 68, 1)
 
-              let ptr6 = mbt_ffi_str2ptr(payload5)
-              mbt_ffi_store32(return_area + 36, payload5.length())
-              mbt_ffi_store32(return_area + 32, ptr6)
+              let ptr17 = mbt_ffi_str2ptr(payload16)
+              mbt_ffi_store32(return_area + 76, payload16.length())
+              mbt_ffi_store32(return_area + 72, ptr17)
 
               ()
             }
@@ -1779,16 +1940,16 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
       match payload.synopsis {
         None => {
-          mbt_ffi_store8(return_area + 40, 0)
+          mbt_ffi_store8(return_area + 80, 0)
 
           ()
         }
-        Some(payload8) => {
-          mbt_ffi_store8(return_area + 40, 1)
+        Some(payload19) => {
+          mbt_ffi_store8(return_area + 80, 1)
 
-          let ptr9 = mbt_ffi_str2ptr(payload8)
-          mbt_ffi_store32(return_area + 48, payload8.length())
-          mbt_ffi_store32(return_area + 44, ptr9)
+          let ptr20 = mbt_ffi_str2ptr(payload19)
+          mbt_ffi_store32(return_area + 88, payload19.length())
+          mbt_ffi_store32(return_area + 84, ptr20)
 
           ()
         }
@@ -1796,16 +1957,16 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
       match payload.type_ {
         None => {
-          mbt_ffi_store8(return_area + 52, 0)
+          mbt_ffi_store8(return_area + 92, 0)
 
           ()
         }
-        Some(payload11) => {
-          mbt_ffi_store8(return_area + 52, 1)
+        Some(payload22) => {
+          mbt_ffi_store8(return_area + 92, 1)
 
-          let ptr12 = mbt_ffi_str2ptr(payload11)
-          mbt_ffi_store32(return_area + 60, payload11.length())
-          mbt_ffi_store32(return_area + 56, ptr12)
+          let ptr23 = mbt_ffi_str2ptr(payload22)
+          mbt_ffi_store32(return_area + 100, payload22.length())
+          mbt_ffi_store32(return_area + 96, ptr23)
 
           ()
         }
@@ -1813,10 +1974,10 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
       ()
     }
-    Err(payload13) => {
+    Err(payload24) => {
       mbt_ffi_store8(return_area + 0, 1)
 
-      match payload13 {
+      match payload24 {
         NotFound => {
           mbt_ffi_store8(return_area + 8, 0)
 
@@ -1832,46 +1993,46 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
           ()
         }
-        Http(payload17) => {
+        Http(payload28) => {
           mbt_ffi_store8(return_area + 8, 3)
 
-          match payload17 {
+          match payload28 {
             DnsTimeout => {
               mbt_ffi_store8(return_area + 16, 0)
 
               ()
             }
-            DnsError(payload19) => {
+            DnsError(payload30) => {
               mbt_ffi_store8(return_area + 16, 1)
 
-              match payload19.rcode {
+              match payload30.rcode {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload21) => {
+                Some(payload32) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr22 = mbt_ffi_str2ptr(payload21)
-                  mbt_ffi_store32(return_area + 32, payload21.length())
-                  mbt_ffi_store32(return_area + 28, ptr22)
+                  let ptr33 = mbt_ffi_str2ptr(payload32)
+                  mbt_ffi_store32(return_area + 32, payload32.length())
+                  mbt_ffi_store32(return_area + 28, ptr33)
 
                   ()
                 }
               }
 
-              match payload19.info_code {
+              match payload30.info_code {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload24) => {
+                Some(payload35) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store16(
                     return_area + 38,
-                    payload24.reinterpret_as_int(),
+                    payload35.reinterpret_as_int(),
                   )
 
                   ()
@@ -1940,35 +2101,35 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            TlsAlertReceived(payload37) => {
+            TlsAlertReceived(payload48) => {
               mbt_ffi_store8(return_area + 16, 14)
 
-              match payload37.alert_id {
+              match payload48.alert_id {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload39) => {
+                Some(payload50) => {
                   mbt_ffi_store8(return_area + 24, 1)
-                  mbt_ffi_store8(return_area + 25, payload39.to_int())
+                  mbt_ffi_store8(return_area + 25, payload50.to_int())
 
                   ()
                 }
               }
 
-              match payload37.alert_message {
+              match payload48.alert_message {
                 None => {
                   mbt_ffi_store8(return_area + 28, 0)
 
                   ()
                 }
-                Some(payload41) => {
+                Some(payload52) => {
                   mbt_ffi_store8(return_area + 28, 1)
 
-                  let ptr42 = mbt_ffi_str2ptr(payload41)
-                  mbt_ffi_store32(return_area + 36, payload41.length())
-                  mbt_ffi_store32(return_area + 32, ptr42)
+                  let ptr53 = mbt_ffi_str2ptr(payload52)
+                  mbt_ffi_store32(return_area + 36, payload52.length())
+                  mbt_ffi_store32(return_area + 32, ptr53)
 
                   ()
                 }
@@ -1986,20 +2147,20 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpRequestBodySize(payload45) => {
+            HttpRequestBodySize(payload56) => {
               mbt_ffi_store8(return_area + 16, 17)
 
-              match payload45 {
+              match payload56 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload47) => {
+                Some(payload58) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store64(
                     return_area + 32,
-                    payload47.reinterpret_as_int64(),
+                    payload58.reinterpret_as_int64(),
                   )
 
                   ()
@@ -2023,82 +2184,8 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpRequestHeaderSectionSize(payload51) => {
+            HttpRequestHeaderSectionSize(payload62) => {
               mbt_ffi_store8(return_area + 16, 21)
-
-              match payload51 {
-                None => {
-                  mbt_ffi_store8(return_area + 24, 0)
-
-                  ()
-                }
-                Some(payload53) => {
-                  mbt_ffi_store8(return_area + 24, 1)
-                  mbt_ffi_store32(
-                    return_area + 28,
-                    payload53.reinterpret_as_int(),
-                  )
-
-                  ()
-                }
-              }
-
-              ()
-            }
-            HttpRequestHeaderSize(payload54) => {
-              mbt_ffi_store8(return_area + 16, 22)
-
-              match payload54 {
-                None => {
-                  mbt_ffi_store8(return_area + 24, 0)
-
-                  ()
-                }
-                Some(payload56) => {
-                  mbt_ffi_store8(return_area + 24, 1)
-
-                  match payload56.field_name {
-                    None => {
-                      mbt_ffi_store8(return_area + 28, 0)
-
-                      ()
-                    }
-                    Some(payload58) => {
-                      mbt_ffi_store8(return_area + 28, 1)
-
-                      let ptr59 = mbt_ffi_str2ptr(payload58)
-                      mbt_ffi_store32(return_area + 36, payload58.length())
-                      mbt_ffi_store32(return_area + 32, ptr59)
-
-                      ()
-                    }
-                  }
-
-                  match payload56.field_size {
-                    None => {
-                      mbt_ffi_store8(return_area + 40, 0)
-
-                      ()
-                    }
-                    Some(payload61) => {
-                      mbt_ffi_store8(return_area + 40, 1)
-                      mbt_ffi_store32(
-                        return_area + 44,
-                        payload61.reinterpret_as_int(),
-                      )
-
-                      ()
-                    }
-                  }
-
-                  ()
-                }
-              }
-
-              ()
-            }
-            HttpRequestTrailerSectionSize(payload62) => {
-              mbt_ffi_store8(return_area + 16, 23)
 
               match payload62 {
                 None => {
@@ -2119,10 +2206,10 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpRequestTrailerSize(payload65) => {
-              mbt_ffi_store8(return_area + 16, 24)
+            HttpRequestHeaderSize(payload65) => {
+              mbt_ffi_store8(return_area + 16, 22)
 
-              match payload65.field_name {
+              match payload65 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
@@ -2131,25 +2218,99 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
                 Some(payload67) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr68 = mbt_ffi_str2ptr(payload67)
-                  mbt_ffi_store32(return_area + 32, payload67.length())
-                  mbt_ffi_store32(return_area + 28, ptr68)
+                  match payload67.field_name {
+                    None => {
+                      mbt_ffi_store8(return_area + 28, 0)
+
+                      ()
+                    }
+                    Some(payload69) => {
+                      mbt_ffi_store8(return_area + 28, 1)
+
+                      let ptr70 = mbt_ffi_str2ptr(payload69)
+                      mbt_ffi_store32(return_area + 36, payload69.length())
+                      mbt_ffi_store32(return_area + 32, ptr70)
+
+                      ()
+                    }
+                  }
+
+                  match payload67.field_size {
+                    None => {
+                      mbt_ffi_store8(return_area + 40, 0)
+
+                      ()
+                    }
+                    Some(payload72) => {
+                      mbt_ffi_store8(return_area + 40, 1)
+                      mbt_ffi_store32(
+                        return_area + 44,
+                        payload72.reinterpret_as_int(),
+                      )
+
+                      ()
+                    }
+                  }
 
                   ()
                 }
               }
 
-              match payload65.field_size {
+              ()
+            }
+            HttpRequestTrailerSectionSize(payload73) => {
+              mbt_ffi_store8(return_area + 16, 23)
+
+              match payload73 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload75) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store32(
+                    return_area + 28,
+                    payload75.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpRequestTrailerSize(payload76) => {
+              mbt_ffi_store8(return_area + 16, 24)
+
+              match payload76.field_name {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload78) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr79 = mbt_ffi_str2ptr(payload78)
+                  mbt_ffi_store32(return_area + 32, payload78.length())
+                  mbt_ffi_store32(return_area + 28, ptr79)
+
+                  ()
+                }
+              }
+
+              match payload76.field_size {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload70) => {
+                Some(payload81) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store32(
                     return_area + 40,
-                    payload70.reinterpret_as_int(),
+                    payload81.reinterpret_as_int(),
                   )
 
                   ()
@@ -2163,20 +2324,20 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseHeaderSectionSize(payload72) => {
+            HttpResponseHeaderSectionSize(payload83) => {
               mbt_ffi_store8(return_area + 16, 26)
 
-              match payload72 {
+              match payload83 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload74) => {
+                Some(payload85) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store32(
                     return_area + 28,
-                    payload74.reinterpret_as_int(),
+                    payload85.reinterpret_as_int(),
                   )
 
                   ()
@@ -2185,37 +2346,37 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseHeaderSize(payload75) => {
+            HttpResponseHeaderSize(payload86) => {
               mbt_ffi_store8(return_area + 16, 27)
 
-              match payload75.field_name {
+              match payload86.field_name {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload77) => {
+                Some(payload88) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr78 = mbt_ffi_str2ptr(payload77)
-                  mbt_ffi_store32(return_area + 32, payload77.length())
-                  mbt_ffi_store32(return_area + 28, ptr78)
+                  let ptr89 = mbt_ffi_str2ptr(payload88)
+                  mbt_ffi_store32(return_area + 32, payload88.length())
+                  mbt_ffi_store32(return_area + 28, ptr89)
 
                   ()
                 }
               }
 
-              match payload75.field_size {
+              match payload86.field_size {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload80) => {
+                Some(payload91) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store32(
                     return_area + 40,
-                    payload80.reinterpret_as_int(),
+                    payload91.reinterpret_as_int(),
                   )
 
                   ()
@@ -2224,20 +2385,20 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseBodySize(payload81) => {
+            HttpResponseBodySize(payload92) => {
               mbt_ffi_store8(return_area + 16, 28)
 
-              match payload81 {
+              match payload92 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload83) => {
+                Some(payload94) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store64(
                     return_area + 32,
-                    payload83.reinterpret_as_int64(),
+                    payload94.reinterpret_as_int64(),
                   )
 
                   ()
@@ -2246,20 +2407,20 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseTrailerSectionSize(payload84) => {
+            HttpResponseTrailerSectionSize(payload95) => {
               mbt_ffi_store8(return_area + 16, 29)
 
-              match payload84 {
+              match payload95 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload86) => {
+                Some(payload97) => {
                   mbt_ffi_store8(return_area + 24, 1)
                   mbt_ffi_store32(
                     return_area + 28,
-                    payload86.reinterpret_as_int(),
+                    payload97.reinterpret_as_int(),
                   )
 
                   ()
@@ -2268,37 +2429,37 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseTrailerSize(payload87) => {
+            HttpResponseTrailerSize(payload98) => {
               mbt_ffi_store8(return_area + 16, 30)
 
-              match payload87.field_name {
+              match payload98.field_name {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload89) => {
+                Some(payload100) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr90 = mbt_ffi_str2ptr(payload89)
-                  mbt_ffi_store32(return_area + 32, payload89.length())
-                  mbt_ffi_store32(return_area + 28, ptr90)
+                  let ptr101 = mbt_ffi_str2ptr(payload100)
+                  mbt_ffi_store32(return_area + 32, payload100.length())
+                  mbt_ffi_store32(return_area + 28, ptr101)
 
                   ()
                 }
               }
 
-              match payload87.field_size {
+              match payload98.field_size {
                 None => {
                   mbt_ffi_store8(return_area + 36, 0)
 
                   ()
                 }
-                Some(payload92) => {
+                Some(payload103) => {
                   mbt_ffi_store8(return_area + 36, 1)
                   mbt_ffi_store32(
                     return_area + 40,
-                    payload92.reinterpret_as_int(),
+                    payload103.reinterpret_as_int(),
                   )
 
                   ()
@@ -2307,21 +2468,21 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseTransferCoding(payload93) => {
+            HttpResponseTransferCoding(payload104) => {
               mbt_ffi_store8(return_area + 16, 31)
 
-              match payload93 {
+              match payload104 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload95) => {
+                Some(payload106) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr96 = mbt_ffi_str2ptr(payload95)
-                  mbt_ffi_store32(return_area + 32, payload95.length())
-                  mbt_ffi_store32(return_area + 28, ptr96)
+                  let ptr107 = mbt_ffi_str2ptr(payload106)
+                  mbt_ffi_store32(return_area + 32, payload106.length())
+                  mbt_ffi_store32(return_area + 28, ptr107)
 
                   ()
                 }
@@ -2329,21 +2490,21 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            HttpResponseContentCoding(payload97) => {
+            HttpResponseContentCoding(payload108) => {
               mbt_ffi_store8(return_area + 16, 32)
 
-              match payload97 {
+              match payload108 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload99) => {
+                Some(payload110) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr100 = mbt_ffi_str2ptr(payload99)
-                  mbt_ffi_store32(return_area + 32, payload99.length())
-                  mbt_ffi_store32(return_area + 28, ptr100)
+                  let ptr111 = mbt_ffi_str2ptr(payload110)
+                  mbt_ffi_store32(return_area + 32, payload110.length())
+                  mbt_ffi_store32(return_area + 28, ptr111)
 
                   ()
                 }
@@ -2376,21 +2537,21 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
               ()
             }
-            InternalError(payload106) => {
+            InternalError(payload117) => {
               mbt_ffi_store8(return_area + 16, 38)
 
-              match payload106 {
+              match payload117 {
                 None => {
                   mbt_ffi_store8(return_area + 24, 0)
 
                   ()
                 }
-                Some(payload108) => {
+                Some(payload119) => {
                   mbt_ffi_store8(return_area + 24, 1)
 
-                  let ptr109 = mbt_ffi_str2ptr(payload108)
-                  mbt_ffi_store32(return_area + 32, payload108.length())
-                  mbt_ffi_store32(return_area + 28, ptr109)
+                  let ptr120 = mbt_ffi_str2ptr(payload119)
+                  mbt_ffi_store32(return_area + 32, payload119.length())
+                  mbt_ffi_store32(return_area + 28, ptr120)
 
                   ()
                 }
@@ -2402,21 +2563,21 @@ pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
 
           ()
         }
-        Other(payload110) => {
+        Other(payload121) => {
           mbt_ffi_store8(return_area + 8, 4)
 
-          match payload110 {
+          match payload121 {
             None => {
               mbt_ffi_store8(return_area + 16, 0)
 
               ()
             }
-            Some(payload112) => {
+            Some(payload123) => {
               mbt_ffi_store8(return_area + 16, 1)
 
-              let ptr113 = mbt_ffi_str2ptr(payload112)
-              mbt_ffi_store32(return_area + 24, payload112.length())
-              mbt_ffi_store32(return_area + 20, ptr113)
+              let ptr124 = mbt_ffi_str2ptr(payload123)
+              mbt_ffi_store32(return_area + 24, payload123.length())
+              mbt_ffi_store32(return_area + 20, ptr124)
 
               ()
             }
@@ -2443,24 +2604,1072 @@ pub fn wasmExportGetSeriesInfoPostReturn(p0 : Int32) -> Unit {
 
       match mbt_ffi_load8_u(p0 + 24) {
         0 => ()
+        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+        _ => panic()
+      }
+
+      match mbt_ffi_load8_u(p0 + 36) {
+        0 => ()
+        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 40))
+        _ => panic()
+      }
+
+      for index = 0; index < mbt_ffi_load32(p0 + 52); index = index + 1 {
+        let iter_base = mbt_ffi_load32(p0 + 48) + index * 16
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 8))
+      }
+      mbt_ffi_free(mbt_ffi_load32(p0 + 48))
+
+      for index0 = 0; index0 < mbt_ffi_load32(p0 + 60); index0 = index0 + 1 {
+        let iter_base = mbt_ffi_load32(p0 + 56) + index0 * 8
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+      }
+      mbt_ffi_free(mbt_ffi_load32(p0 + 56))
+
+      match mbt_ffi_load8_u(p0 + 64) {
+        0 => ()
         1 =>
-          match mbt_ffi_load8_u(p0 + 28) {
+          match mbt_ffi_load8_u(p0 + 68) {
             0 => ()
-            1 => mbt_ffi_free(mbt_ffi_load32(p0 + 32))
+            1 => mbt_ffi_free(mbt_ffi_load32(p0 + 72))
             _ => panic()
           }
         _ => panic()
       }
 
-      match mbt_ffi_load8_u(p0 + 40) {
+      match mbt_ffi_load8_u(p0 + 80) {
         0 => ()
-        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 44))
+        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 84))
         _ => panic()
       }
 
-      match mbt_ffi_load8_u(p0 + 52) {
+      match mbt_ffi_load8_u(p0 + 92) {
         0 => ()
-        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 56))
+        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 96))
+        _ => panic()
+      }
+    }
+    1 =>
+      match mbt_ffi_load8_u(p0 + 8) {
+        0 => ()
+        1 => ()
+        2 => ()
+        3 =>
+          match mbt_ffi_load8_u(p0 + 16) {
+            0 => ()
+            1 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            2 => ()
+            3 => ()
+            4 => ()
+            5 => ()
+            6 => ()
+            7 => ()
+            8 => ()
+            9 => ()
+            10 => ()
+            11 => ()
+            12 => ()
+            13 => ()
+            14 =>
+              match mbt_ffi_load8_u(p0 + 28) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 32))
+                _ => panic()
+              }
+            15 => ()
+            16 => ()
+            17 => ()
+            18 => ()
+            19 => ()
+            20 => ()
+            21 => ()
+            22 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 =>
+                  match mbt_ffi_load8_u(p0 + 28) {
+                    0 => ()
+                    1 => mbt_ffi_free(mbt_ffi_load32(p0 + 32))
+                    _ => panic()
+                  }
+                _ => panic()
+              }
+            23 => ()
+            24 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            25 => ()
+            26 => ()
+            27 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            28 => ()
+            29 => ()
+            30 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            31 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            32 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            33 => ()
+            34 => ()
+            35 => ()
+            36 => ()
+            37 => ()
+            38 =>
+              match mbt_ffi_load8_u(p0 + 24) {
+                0 => ()
+                1 => mbt_ffi_free(mbt_ffi_load32(p0 + 28))
+                _ => panic()
+              }
+            _ => panic()
+          }
+        4 =>
+          match mbt_ffi_load8_u(p0 + 16) {
+            0 => ()
+            1 => mbt_ffi_free(mbt_ffi_load32(p0 + 20))
+            _ => panic()
+          }
+        _ => panic()
+      }
+    _ => panic()
+  }
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetRelatedSeries(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+  p4 : Int32,
+) -> Int32 {
+  let result = mbt_ffi_ptr2str(p0, p1)
+
+  let lifted : String? = match p2 {
+    0 => Option::None
+    1 => {
+      let result0 = mbt_ffi_ptr2str(p3, p4)
+
+      Option::Some(result0)
+    }
+    _ => panic()
+  }
+
+  let result1 : Result[@types.RelatedSeriesPage, @types.Error_] = get_related_series(
+    result, lifted,
+  )
+  let return_area = mbt_ffi_malloc(48)
+
+  match result1 {
+    Ok(payload) => {
+      mbt_ffi_store8(return_area + 0, 0)
+
+      let address27 = mbt_ffi_malloc(payload.series.length() * 100)
+      for index28 = 0; index28 < payload.series.length(); index28 = index28 + 1 {
+        let iter_elem : @types.RelatedSeries = payload.series[index28]
+        let iter_base = address27 + index28 * 100
+
+        let ptr = mbt_ffi_str2ptr(iter_elem.series.id)
+        mbt_ffi_store32(iter_base + 4, iter_elem.series.id.length())
+        mbt_ffi_store32(iter_base + 0, ptr)
+
+        let ptr2 = mbt_ffi_str2ptr(iter_elem.series.titles.canonical)
+        mbt_ffi_store32(
+          iter_base + 12,
+          iter_elem.series.titles.canonical.length(),
+        )
+        mbt_ffi_store32(iter_base + 8, ptr2)
+
+        match iter_elem.series.titles.original {
+          None => {
+            mbt_ffi_store8(iter_base + 16, 0)
+
+            ()
+          }
+          Some(payload4) => {
+            mbt_ffi_store8(iter_base + 16, 1)
+
+            let ptr5 = mbt_ffi_str2ptr(payload4)
+            mbt_ffi_store32(iter_base + 24, payload4.length())
+            mbt_ffi_store32(iter_base + 20, ptr5)
+
+            ()
+          }
+        }
+
+        match iter_elem.series.titles.romanized {
+          None => {
+            mbt_ffi_store8(iter_base + 28, 0)
+
+            ()
+          }
+          Some(payload7) => {
+            mbt_ffi_store8(iter_base + 28, 1)
+
+            let ptr8 = mbt_ffi_str2ptr(payload7)
+            mbt_ffi_store32(iter_base + 36, payload7.length())
+            mbt_ffi_store32(iter_base + 32, ptr8)
+
+            ()
+          }
+        }
+
+        let address = mbt_ffi_malloc(
+          iter_elem.series.titles.localized.length() * 16,
+        )
+        for index = 0
+            index < iter_elem.series.titles.localized.length()
+            index = index + 1 {
+          let iter_elem : (String, String) = iter_elem.series.titles.localized[index]
+          let iter_base = address + index * 16
+
+          let ptr9 = mbt_ffi_str2ptr(iter_elem.0)
+          mbt_ffi_store32(iter_base + 4, iter_elem.0.length())
+          mbt_ffi_store32(iter_base + 0, ptr9)
+
+          let ptr10 = mbt_ffi_str2ptr(iter_elem.1)
+          mbt_ffi_store32(iter_base + 12, iter_elem.1.length())
+          mbt_ffi_store32(iter_base + 8, ptr10)
+        }
+        mbt_ffi_store32(
+          iter_base + 44,
+          iter_elem.series.titles.localized.length(),
+        )
+        mbt_ffi_store32(iter_base + 40, address)
+
+        let address12 = mbt_ffi_malloc(
+          iter_elem.series.titles.alternatives.length() * 8,
+        )
+        for index13 = 0
+            index13 < iter_elem.series.titles.alternatives.length()
+            index13 = index13 + 1 {
+          let iter_elem : String = iter_elem.series.titles.alternatives[index13]
+          let iter_base = address12 + index13 * 8
+
+          let ptr11 = mbt_ffi_str2ptr(iter_elem)
+          mbt_ffi_store32(iter_base + 4, iter_elem.length())
+          mbt_ffi_store32(iter_base + 0, ptr11)
+        }
+        mbt_ffi_store32(
+          iter_base + 52,
+          iter_elem.series.titles.alternatives.length(),
+        )
+        mbt_ffi_store32(iter_base + 48, address12)
+
+        match iter_elem.series.poster_resource {
+          None => {
+            mbt_ffi_store8(iter_base + 56, 0)
+
+            ()
+          }
+          Some(payload15) => {
+            mbt_ffi_store8(iter_base + 56, 1)
+
+            match payload15 {
+              HttpRequest(payload16) => {
+                mbt_ffi_store8(iter_base + 60, 0)
+
+                let @types0.OutgoingRequest(handle) = payload16
+                mbt_ffi_store32(iter_base + 64, handle)
+
+                ()
+              }
+              MagnetUri(payload17) => {
+                mbt_ffi_store8(iter_base + 60, 1)
+
+                let ptr18 = mbt_ffi_str2ptr(payload17)
+                mbt_ffi_store32(iter_base + 68, payload17.length())
+                mbt_ffi_store32(iter_base + 64, ptr18)
+
+                ()
+              }
+            }
+
+            ()
+          }
+        }
+
+        match iter_elem.series.synopsis {
+          None => {
+            mbt_ffi_store8(iter_base + 72, 0)
+
+            ()
+          }
+          Some(payload20) => {
+            mbt_ffi_store8(iter_base + 72, 1)
+
+            let ptr21 = mbt_ffi_str2ptr(payload20)
+            mbt_ffi_store32(iter_base + 80, payload20.length())
+            mbt_ffi_store32(iter_base + 76, ptr21)
+
+            ()
+          }
+        }
+
+        match iter_elem.series.type_ {
+          None => {
+            mbt_ffi_store8(iter_base + 84, 0)
+
+            ()
+          }
+          Some(payload23) => {
+            mbt_ffi_store8(iter_base + 84, 1)
+
+            let ptr24 = mbt_ffi_str2ptr(payload23)
+            mbt_ffi_store32(iter_base + 92, payload23.length())
+            mbt_ffi_store32(iter_base + 88, ptr24)
+
+            ()
+          }
+        }
+
+        match iter_elem.relation {
+          None => {
+            mbt_ffi_store8(iter_base + 96, 0)
+
+            ()
+          }
+          Some(payload26) => {
+            mbt_ffi_store8(iter_base + 96, 1)
+            mbt_ffi_store8(iter_base + 97, payload26.ordinal())
+
+            ()
+          }
+        }
+      }
+      mbt_ffi_store32(return_area + 12, payload.series.length())
+      mbt_ffi_store32(return_area + 8, address27)
+
+      match payload.cursor {
+        None => {
+          mbt_ffi_store8(return_area + 16, 0)
+
+          ()
+        }
+        Some(payload30) => {
+          mbt_ffi_store8(return_area + 16, 1)
+
+          let ptr31 = mbt_ffi_str2ptr(payload30)
+          mbt_ffi_store32(return_area + 24, payload30.length())
+          mbt_ffi_store32(return_area + 20, ptr31)
+
+          ()
+        }
+      }
+
+      ()
+    }
+    Err(payload32) => {
+      mbt_ffi_store8(return_area + 0, 1)
+
+      match payload32 {
+        NotFound => {
+          mbt_ffi_store8(return_area + 8, 0)
+
+          ()
+        }
+        Unauthorized => {
+          mbt_ffi_store8(return_area + 8, 1)
+
+          ()
+        }
+        Forbidden => {
+          mbt_ffi_store8(return_area + 8, 2)
+
+          ()
+        }
+        Http(payload36) => {
+          mbt_ffi_store8(return_area + 8, 3)
+
+          match payload36 {
+            DnsTimeout => {
+              mbt_ffi_store8(return_area + 16, 0)
+
+              ()
+            }
+            DnsError(payload38) => {
+              mbt_ffi_store8(return_area + 16, 1)
+
+              match payload38.rcode {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload40) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr41 = mbt_ffi_str2ptr(payload40)
+                  mbt_ffi_store32(return_area + 32, payload40.length())
+                  mbt_ffi_store32(return_area + 28, ptr41)
+
+                  ()
+                }
+              }
+
+              match payload38.info_code {
+                None => {
+                  mbt_ffi_store8(return_area + 36, 0)
+
+                  ()
+                }
+                Some(payload43) => {
+                  mbt_ffi_store8(return_area + 36, 1)
+                  mbt_ffi_store16(
+                    return_area + 38,
+                    payload43.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            DestinationNotFound => {
+              mbt_ffi_store8(return_area + 16, 2)
+
+              ()
+            }
+            DestinationUnavailable => {
+              mbt_ffi_store8(return_area + 16, 3)
+
+              ()
+            }
+            DestinationIpProhibited => {
+              mbt_ffi_store8(return_area + 16, 4)
+
+              ()
+            }
+            DestinationIpUnroutable => {
+              mbt_ffi_store8(return_area + 16, 5)
+
+              ()
+            }
+            ConnectionRefused => {
+              mbt_ffi_store8(return_area + 16, 6)
+
+              ()
+            }
+            ConnectionTerminated => {
+              mbt_ffi_store8(return_area + 16, 7)
+
+              ()
+            }
+            ConnectionTimeout => {
+              mbt_ffi_store8(return_area + 16, 8)
+
+              ()
+            }
+            ConnectionReadTimeout => {
+              mbt_ffi_store8(return_area + 16, 9)
+
+              ()
+            }
+            ConnectionWriteTimeout => {
+              mbt_ffi_store8(return_area + 16, 10)
+
+              ()
+            }
+            ConnectionLimitReached => {
+              mbt_ffi_store8(return_area + 16, 11)
+
+              ()
+            }
+            TlsProtocolError => {
+              mbt_ffi_store8(return_area + 16, 12)
+
+              ()
+            }
+            TlsCertificateError => {
+              mbt_ffi_store8(return_area + 16, 13)
+
+              ()
+            }
+            TlsAlertReceived(payload56) => {
+              mbt_ffi_store8(return_area + 16, 14)
+
+              match payload56.alert_id {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload58) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store8(return_area + 25, payload58.to_int())
+
+                  ()
+                }
+              }
+
+              match payload56.alert_message {
+                None => {
+                  mbt_ffi_store8(return_area + 28, 0)
+
+                  ()
+                }
+                Some(payload60) => {
+                  mbt_ffi_store8(return_area + 28, 1)
+
+                  let ptr61 = mbt_ffi_str2ptr(payload60)
+                  mbt_ffi_store32(return_area + 36, payload60.length())
+                  mbt_ffi_store32(return_area + 32, ptr61)
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpRequestDenied => {
+              mbt_ffi_store8(return_area + 16, 15)
+
+              ()
+            }
+            HttpRequestLengthRequired => {
+              mbt_ffi_store8(return_area + 16, 16)
+
+              ()
+            }
+            HttpRequestBodySize(payload64) => {
+              mbt_ffi_store8(return_area + 16, 17)
+
+              match payload64 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload66) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store64(
+                    return_area + 32,
+                    payload66.reinterpret_as_int64(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpRequestMethodInvalid => {
+              mbt_ffi_store8(return_area + 16, 18)
+
+              ()
+            }
+            HttpRequestUriInvalid => {
+              mbt_ffi_store8(return_area + 16, 19)
+
+              ()
+            }
+            HttpRequestUriTooLong => {
+              mbt_ffi_store8(return_area + 16, 20)
+
+              ()
+            }
+            HttpRequestHeaderSectionSize(payload70) => {
+              mbt_ffi_store8(return_area + 16, 21)
+
+              match payload70 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload72) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store32(
+                    return_area + 28,
+                    payload72.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpRequestHeaderSize(payload73) => {
+              mbt_ffi_store8(return_area + 16, 22)
+
+              match payload73 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload75) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  match payload75.field_name {
+                    None => {
+                      mbt_ffi_store8(return_area + 28, 0)
+
+                      ()
+                    }
+                    Some(payload77) => {
+                      mbt_ffi_store8(return_area + 28, 1)
+
+                      let ptr78 = mbt_ffi_str2ptr(payload77)
+                      mbt_ffi_store32(return_area + 36, payload77.length())
+                      mbt_ffi_store32(return_area + 32, ptr78)
+
+                      ()
+                    }
+                  }
+
+                  match payload75.field_size {
+                    None => {
+                      mbt_ffi_store8(return_area + 40, 0)
+
+                      ()
+                    }
+                    Some(payload80) => {
+                      mbt_ffi_store8(return_area + 40, 1)
+                      mbt_ffi_store32(
+                        return_area + 44,
+                        payload80.reinterpret_as_int(),
+                      )
+
+                      ()
+                    }
+                  }
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpRequestTrailerSectionSize(payload81) => {
+              mbt_ffi_store8(return_area + 16, 23)
+
+              match payload81 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload83) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store32(
+                    return_area + 28,
+                    payload83.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpRequestTrailerSize(payload84) => {
+              mbt_ffi_store8(return_area + 16, 24)
+
+              match payload84.field_name {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload86) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr87 = mbt_ffi_str2ptr(payload86)
+                  mbt_ffi_store32(return_area + 32, payload86.length())
+                  mbt_ffi_store32(return_area + 28, ptr87)
+
+                  ()
+                }
+              }
+
+              match payload84.field_size {
+                None => {
+                  mbt_ffi_store8(return_area + 36, 0)
+
+                  ()
+                }
+                Some(payload89) => {
+                  mbt_ffi_store8(return_area + 36, 1)
+                  mbt_ffi_store32(
+                    return_area + 40,
+                    payload89.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseIncomplete => {
+              mbt_ffi_store8(return_area + 16, 25)
+
+              ()
+            }
+            HttpResponseHeaderSectionSize(payload91) => {
+              mbt_ffi_store8(return_area + 16, 26)
+
+              match payload91 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload93) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store32(
+                    return_area + 28,
+                    payload93.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseHeaderSize(payload94) => {
+              mbt_ffi_store8(return_area + 16, 27)
+
+              match payload94.field_name {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload96) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr97 = mbt_ffi_str2ptr(payload96)
+                  mbt_ffi_store32(return_area + 32, payload96.length())
+                  mbt_ffi_store32(return_area + 28, ptr97)
+
+                  ()
+                }
+              }
+
+              match payload94.field_size {
+                None => {
+                  mbt_ffi_store8(return_area + 36, 0)
+
+                  ()
+                }
+                Some(payload99) => {
+                  mbt_ffi_store8(return_area + 36, 1)
+                  mbt_ffi_store32(
+                    return_area + 40,
+                    payload99.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseBodySize(payload100) => {
+              mbt_ffi_store8(return_area + 16, 28)
+
+              match payload100 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload102) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store64(
+                    return_area + 32,
+                    payload102.reinterpret_as_int64(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseTrailerSectionSize(payload103) => {
+              mbt_ffi_store8(return_area + 16, 29)
+
+              match payload103 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload105) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+                  mbt_ffi_store32(
+                    return_area + 28,
+                    payload105.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseTrailerSize(payload106) => {
+              mbt_ffi_store8(return_area + 16, 30)
+
+              match payload106.field_name {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload108) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr109 = mbt_ffi_str2ptr(payload108)
+                  mbt_ffi_store32(return_area + 32, payload108.length())
+                  mbt_ffi_store32(return_area + 28, ptr109)
+
+                  ()
+                }
+              }
+
+              match payload106.field_size {
+                None => {
+                  mbt_ffi_store8(return_area + 36, 0)
+
+                  ()
+                }
+                Some(payload111) => {
+                  mbt_ffi_store8(return_area + 36, 1)
+                  mbt_ffi_store32(
+                    return_area + 40,
+                    payload111.reinterpret_as_int(),
+                  )
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseTransferCoding(payload112) => {
+              mbt_ffi_store8(return_area + 16, 31)
+
+              match payload112 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload114) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr115 = mbt_ffi_str2ptr(payload114)
+                  mbt_ffi_store32(return_area + 32, payload114.length())
+                  mbt_ffi_store32(return_area + 28, ptr115)
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseContentCoding(payload116) => {
+              mbt_ffi_store8(return_area + 16, 32)
+
+              match payload116 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload118) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr119 = mbt_ffi_str2ptr(payload118)
+                  mbt_ffi_store32(return_area + 32, payload118.length())
+                  mbt_ffi_store32(return_area + 28, ptr119)
+
+                  ()
+                }
+              }
+
+              ()
+            }
+            HttpResponseTimeout => {
+              mbt_ffi_store8(return_area + 16, 33)
+
+              ()
+            }
+            HttpUpgradeFailed => {
+              mbt_ffi_store8(return_area + 16, 34)
+
+              ()
+            }
+            HttpProtocolError => {
+              mbt_ffi_store8(return_area + 16, 35)
+
+              ()
+            }
+            LoopDetected => {
+              mbt_ffi_store8(return_area + 16, 36)
+
+              ()
+            }
+            ConfigurationError => {
+              mbt_ffi_store8(return_area + 16, 37)
+
+              ()
+            }
+            InternalError(payload125) => {
+              mbt_ffi_store8(return_area + 16, 38)
+
+              match payload125 {
+                None => {
+                  mbt_ffi_store8(return_area + 24, 0)
+
+                  ()
+                }
+                Some(payload127) => {
+                  mbt_ffi_store8(return_area + 24, 1)
+
+                  let ptr128 = mbt_ffi_str2ptr(payload127)
+                  mbt_ffi_store32(return_area + 32, payload127.length())
+                  mbt_ffi_store32(return_area + 28, ptr128)
+
+                  ()
+                }
+              }
+
+              ()
+            }
+          }
+
+          ()
+        }
+        Other(payload129) => {
+          mbt_ffi_store8(return_area + 8, 4)
+
+          match payload129 {
+            None => {
+              mbt_ffi_store8(return_area + 16, 0)
+
+              ()
+            }
+            Some(payload131) => {
+              mbt_ffi_store8(return_area + 16, 1)
+
+              let ptr132 = mbt_ffi_str2ptr(payload131)
+              mbt_ffi_store32(return_area + 24, payload131.length())
+              mbt_ffi_store32(return_area + 20, ptr132)
+
+              ()
+            }
+          }
+
+          ()
+        }
+      }
+
+      ()
+    }
+  }
+  let ret = return_area
+  return ret
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetRelatedSeriesPostReturn(p0 : Int32) -> Unit {
+  match mbt_ffi_load8_u(p0 + 0) {
+    0 => {
+      for index1 = 0; index1 < mbt_ffi_load32(p0 + 12); index1 = index1 + 1 {
+        let iter_base = mbt_ffi_load32(p0 + 8) + index1 * 100
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 8))
+
+        match mbt_ffi_load8_u(iter_base + 16) {
+          0 => ()
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 20))
+          _ => panic()
+        }
+
+        match mbt_ffi_load8_u(iter_base + 28) {
+          0 => ()
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 32))
+          _ => panic()
+        }
+
+        for index = 0; index < mbt_ffi_load32(iter_base + 44); index = index + 1 {
+          let iter_base = mbt_ffi_load32(iter_base + 40) + index * 16
+          mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+          mbt_ffi_free(mbt_ffi_load32(iter_base + 8))
+        }
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 40))
+
+        for index0 = 0
+            index0 < mbt_ffi_load32(iter_base + 52)
+            index0 = index0 + 1 {
+          let iter_base = mbt_ffi_load32(iter_base + 48) + index0 * 8
+          mbt_ffi_free(mbt_ffi_load32(iter_base + 0))
+        }
+        mbt_ffi_free(mbt_ffi_load32(iter_base + 48))
+
+        match mbt_ffi_load8_u(iter_base + 56) {
+          0 => ()
+          1 =>
+            match mbt_ffi_load8_u(iter_base + 60) {
+              0 => ()
+              1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 64))
+              _ => panic()
+            }
+          _ => panic()
+        }
+
+        match mbt_ffi_load8_u(iter_base + 72) {
+          0 => ()
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 76))
+          _ => panic()
+        }
+
+        match mbt_ffi_load8_u(iter_base + 84) {
+          0 => ()
+          1 => mbt_ffi_free(mbt_ffi_load32(iter_base + 88))
+          _ => panic()
+        }
+      }
+      mbt_ffi_free(mbt_ffi_load32(p0 + 8))
+
+      match mbt_ffi_load8_u(p0 + 16) {
+        0 => ()
+        1 => mbt_ffi_free(mbt_ffi_load32(p0 + 20))
         _ => panic()
       }
     }
@@ -4284,16 +5493,39 @@ pub fn wasmExportGetSeriesVideosPostReturn(p0 : Int32) -> Unit {
 }
 
 ///|
+extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
+  #|(func (param i32) (result i32) (local i32)
+  #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
+  #| local.tee 1 i32.const 0 call $moonbit.init_array8
+  #| local.get 1)
+
+///|
 extern "wasm" fn mbt_ffi_store8(offset : Int32, value : Int32) =
   #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store8)
 
 ///|
-extern "wasm" fn mbt_ffi_store16(offset : Int32, value : Int32) =
-  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store16)
+extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
+  #|(func (param i32) (param i32) (result i32)
+  #| local.get 0
+  #| local.get 1 call $moonbit.init_array16
+  #| local.get 0)
 
 ///|
 extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load8_u)
+
+///|
+extern "wasm" fn mbt_ffi_store64(offset : Int32, value : Int64) =
+  #|(func (param i32) (param i64) local.get 0 local.get 1 i64.store)
+
+///|
+extern "wasm" fn mbt_ffi_store32(offset : Int32, value : Int32) =
+  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store)
+
+///|
+#owned(str)
+extern "wasm" fn mbt_ffi_str2ptr(str : String) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0)
 
 ///|
 extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
@@ -4304,28 +5536,5 @@ extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 call $moonbit.decref)
 
 ///|
-extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
-  #|(func (param i32) (param i32) (result i32)
-  #| local.get 0
-  #| local.get 1 call $moonbit.init_array16
-  #| local.get 0)
-
-///|
-extern "wasm" fn mbt_ffi_store32(offset : Int32, value : Int32) =
-  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store)
-
-///|
-extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
-  #|(func (param i32) (result i32) (local i32)
-  #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
-  #| local.tee 1 i32.const 0 call $moonbit.init_array8
-  #| local.get 1)
-
-///|
-extern "wasm" fn mbt_ffi_store64(offset : Int32, value : Int64) =
-  #|(func (param i32) (param i64) local.get 0 local.get 1 i64.store)
-
-///|
-#owned(str)
-extern "wasm" fn mbt_ffi_str2ptr(str : String) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0)
+extern "wasm" fn mbt_ffi_store16(offset : Int32, value : Int32) =
+  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store16)

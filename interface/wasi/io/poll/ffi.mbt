@@ -21,6 +21,10 @@ extern "wasm" fn mbt_ffi_store32(offset : Int32, value : Int32) =
   #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store)
 
 ///|
+extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0 i32.load)
+
+///|
 extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
   #|(func (param i32) (result i32) (local i32)
   #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
@@ -36,7 +40,3 @@ extern "wasm" fn mbt_ffi_ptr2uint_array(
   #| local.get 0
   #| local.get 1 call $moonbit.init_array32
   #| local.get 0)
-
-///|
-extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0 i32.load)
