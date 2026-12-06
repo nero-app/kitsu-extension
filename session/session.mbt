@@ -267,6 +267,11 @@ fn login() -> Result[Token, @types.Error_] {
 }
 
 ///|
+pub fn is_authenticated() -> Bool {
+  Token::load() is Ok(Some(_))
+}
+
+///|
 pub fn access_token(refresh~ : Bool = false) -> Result[String, @types.Error_] {
   let stored = match Token::load() {
     Ok(stored) => stored

@@ -48,14 +48,14 @@ extern "wasm" fn mbt_ffi_free(position : Int32) =
 
 ///|
 #doc(hidden)
-pub fn wasmExportSaveEntryPostReturn(p0 : Int32) -> Unit {
-  @tracker.wasmExportSaveEntryPostReturn(p0)
+pub fn wasmExportSearchPostReturn(p0 : Int32) -> Unit {
+  @extractor.wasmExportSearchPostReturn(p0)
 }
 
 ///|
 #doc(hidden)
-pub fn wasmExportGetRelatedSeriesPostReturn(p0 : Int32) -> Unit {
-  @extractor.wasmExportGetRelatedSeriesPostReturn(p0)
+pub fn wasmExportListEntriesPostReturn(p0 : Int32) -> Unit {
+  @tracker.wasmExportListEntriesPostReturn(p0)
 }
 
 ///|
@@ -66,8 +66,32 @@ pub fn wasmExportRemoveEntryPostReturn(p0 : Int32) -> Unit {
 
 ///|
 #doc(hidden)
-pub fn wasmExportGetSeriesEpisodesPostReturn(p0 : Int32) -> Unit {
-  @extractor.wasmExportGetSeriesEpisodesPostReturn(p0)
+pub fn wasmExportGetSeriesInfoPostReturn(p0 : Int32) -> Unit {
+  @extractor.wasmExportGetSeriesInfoPostReturn(p0)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetRelatedSeriesPostReturn(p0 : Int32) -> Unit {
+  @extractor.wasmExportGetRelatedSeriesPostReturn(p0)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetCollection(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+  p4 : Int32,
+) -> Int32 {
+  @discover.wasmExportGetCollection(p0, p1, p2, p3, p4)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportRemoveEntry(p0 : Int32, p1 : Int32) -> Int32 {
+  @tracker.wasmExportRemoveEntry(p0, p1)
 }
 
 ///|
@@ -89,47 +113,6 @@ pub fn wasmExportFiltersPostReturn(p0 : Int32) -> Unit {
 
 ///|
 #doc(hidden)
-pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
-  @extractor.wasmExportGetSeriesInfo(p0, p1)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportListEntries(
-  p0 : Int32,
-  p1 : Int32,
-  p2 : Int32,
-  p3 : Int32,
-) -> Int32 {
-  @tracker.wasmExportListEntries(p0, p1, p2, p3)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetEntry(p0 : Int32, p1 : Int32) -> Int32 {
-  @tracker.wasmExportGetEntry(p0, p1)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetSeriesEpisodes(
-  p0 : Int32,
-  p1 : Int32,
-  p2 : Int32,
-  p3 : Int32,
-  p4 : Int32,
-) -> Int32 {
-  @extractor.wasmExportGetSeriesEpisodes(p0, p1, p2, p3, p4)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetSeriesVideosPostReturn(p0 : Int32) -> Unit {
-  @extractor.wasmExportGetSeriesVideosPostReturn(p0)
-}
-
-///|
-#doc(hidden)
 pub fn wasmExportSaveEntry(
   p0 : Int32,
   p1 : Int32,
@@ -147,8 +130,61 @@ pub fn wasmExportSaveEntry(
 
 ///|
 #doc(hidden)
-pub fn wasmExportRemoveEntry(p0 : Int32, p1 : Int32) -> Int32 {
-  @tracker.wasmExportRemoveEntry(p0, p1)
+pub fn wasmExportGetSectionsPostReturn(p0 : Int32) -> Unit {
+  @discover.wasmExportGetSectionsPostReturn(p0)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetSections() -> Int32 {
+  @discover.wasmExportGetSections()
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetSeriesEpisodes(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+  p4 : Int32,
+) -> Int32 {
+  @extractor.wasmExportGetSeriesEpisodes(p0, p1, p2, p3, p4)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetEntry(p0 : Int32, p1 : Int32) -> Int32 {
+  @tracker.wasmExportGetEntry(p0, p1)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetSeriesEpisodesPostReturn(p0 : Int32) -> Unit {
+  @extractor.wasmExportGetSeriesEpisodesPostReturn(p0)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportFilters() -> Int32 {
+  @extractor.wasmExportFilters()
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportListEntries(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+) -> Int32 {
+  @tracker.wasmExportListEntries(p0, p1, p2, p3)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportSaveEntryPostReturn(p0 : Int32) -> Unit {
+  @tracker.wasmExportSaveEntryPostReturn(p0)
 }
 
 ///|
@@ -167,12 +203,6 @@ pub fn wasmExportSearch(
 
 ///|
 #doc(hidden)
-pub fn wasmExportGetSeriesInfoPostReturn(p0 : Int32) -> Unit {
-  @extractor.wasmExportGetSeriesInfoPostReturn(p0)
-}
-
-///|
-#doc(hidden)
 pub fn wasmExportGetRelatedSeries(
   p0 : Int32,
   p1 : Int32,
@@ -185,14 +215,8 @@ pub fn wasmExportGetRelatedSeries(
 
 ///|
 #doc(hidden)
-pub fn wasmExportListEntriesPostReturn(p0 : Int32) -> Unit {
-  @tracker.wasmExportListEntriesPostReturn(p0)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportSearchPostReturn(p0 : Int32) -> Unit {
-  @extractor.wasmExportSearchPostReturn(p0)
+pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
+  @extractor.wasmExportGetSeriesInfo(p0, p1)
 }
 
 ///|
@@ -203,6 +227,12 @@ pub fn wasmExportGetEntryPostReturn(p0 : Int32) -> Unit {
 
 ///|
 #doc(hidden)
-pub fn wasmExportFilters() -> Int32 {
-  @extractor.wasmExportFilters()
+pub fn wasmExportGetSeriesVideosPostReturn(p0 : Int32) -> Unit {
+  @extractor.wasmExportGetSeriesVideosPostReturn(p0)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetCollectionPostReturn(p0 : Int32) -> Unit {
+  @discover.wasmExportGetCollectionPostReturn(p0)
 }

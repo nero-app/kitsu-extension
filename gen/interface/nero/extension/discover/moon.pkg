@@ -1,0 +1,9 @@
+import {
+  "kitsu_extractor/gen/interface/nero/extension/tracker",
+  "kitsu_extractor/interface/nero/extension/types",
+  "kitsu_extractor/interface/wasi/http/types" @types0,
+  "kitsu_extractor/kitsu",
+  "kitsu_extractor/session",
+}
+
+warnings = "-44"

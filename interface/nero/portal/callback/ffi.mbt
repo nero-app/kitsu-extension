@@ -16,6 +16,17 @@ fn wasmImportMethodListenerSubscribe(p0 : Int32) -> Int32 = "nero:portal/callbac
 fn wasmImportMethodListenerGet(p0 : Int32, p1 : Int32) = "nero:portal/callback@0.1.0-draft-2026-10-15" "[method]listener.get"
 
 ///|
+extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
+  #|(func (param i32) (result i32) (local i32)
+  #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
+  #| local.tee 1 i32.const 0 call $moonbit.init_array8
+  #| local.get 1)
+
+///|
+extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0 i32.load)
+
+///|
 extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load8_u)
 
@@ -29,14 +40,3 @@ extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
 ///|
 extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 call $moonbit.decref)
-
-///|
-extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0 i32.load)
-
-///|
-extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
-  #|(func (param i32) (result i32) (local i32)
-  #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
-  #| local.tee 1 i32.const 0 call $moonbit.init_array8
-  #| local.get 1)

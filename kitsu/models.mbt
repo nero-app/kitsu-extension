@@ -289,10 +289,7 @@ fn[T, U] KitsuConnectionJson::paginate(
 }
 
 ///|
-fn KitsuImageJson::into_media_resource(
-  self : KitsuImageJson,
-) -> @types.MediaResource? {
-  let url = self.original.url
+pub fn media_resource_from_url(url : String) -> @types.MediaResource? {
   guard url.has_prefix("https://") else { return None }
   let rest = url[8:]
   let (authority, path) = match rest.find("/") {
@@ -309,6 +306,13 @@ fn KitsuImageJson::into_media_resource(
   guard request.set_authority(Some(authority)) is Ok(_) else { return None }
   guard request.set_path_with_query(Some(path)) is Ok(_) else { return None }
   Some(@types.MediaResource::HttpRequest(request))
+}
+
+///|
+fn KitsuImageJson::into_media_resource(
+  self : KitsuImageJson,
+) -> @types.MediaResource? {
+  media_resource_from_url(self.original.url)
 }
 
 ///|

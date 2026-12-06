@@ -9,4 +9,5 @@ world bindings {
     import wasi:logging/logging@0.1.0-draft;
 
     export nero:extension/tracker@0.1.0-draft-2026-12-04;
+    export nero:extension/discover@0.1.0-draft-2026-12-04;
 }
