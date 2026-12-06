@@ -31,6 +31,25 @@ pub fn[V : ToJson] GraphQLRequest::send(
 }
 
 ///|
+pub fn[V : ToJson] GraphQLRequest::send_cached(
+  self : GraphQLRequest[V],
+  scope : String,
+  ttl_ms : UInt,
+) -> Result[Json, @types.Error_] {
+  let key = "kitsu.cache.\{scope}:\{self.variables.to_json().stringify()}"
+  if cache_get(key) is Some(cached) {
+    return Ok(cached)
+  }
+  match self.send() {
+    Ok(json) => {
+      cache_set(key, json, ttl_ms)
+      Ok(json)
+    }
+    Err(error) => Err(error)
+  }
+}
+
+///|
 fn[V : ToJson] GraphQLRequest::send_request(
   self : GraphQLRequest[V],
   request : @request.Request,

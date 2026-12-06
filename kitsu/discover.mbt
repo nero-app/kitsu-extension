@@ -28,7 +28,10 @@ fn GetGlobalTrending::execute(
     #|    pageInfo { hasNextPage endCursor }
     #|  }
     #|}
-  GraphQLRequest::new(query, self).send()
+  GraphQLRequest::new(query, self).send_cached(
+    "trending",
+    CACHE_TTL_TRENDING_MS,
+  )
 }
 
 ///|
@@ -60,7 +63,7 @@ fn GetAnimeByStatus::execute(
     #|    pageInfo { hasNextPage endCursor }
     #|  }
     #|}
-  GraphQLRequest::new(query, self).send()
+  GraphQLRequest::new(query, self).send_cached("status", CACHE_TTL_STATUS_MS)
 }
 
 ///|

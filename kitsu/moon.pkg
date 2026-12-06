@@ -1,9 +1,11 @@
 import {
   "kitsu_extractor/interface/wasi/logging/logging",
   "kitsu_extractor/interface/nero/extension/types",
+  "kitsu_extractor/interface/nero/keyvalue-ttl/store",
   "kitsu_extractor/interface/wasi/http/types" @types0,
   "kitsu_extractor/request",
   "kitsu_extractor/session",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
 }

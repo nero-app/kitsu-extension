@@ -25,7 +25,7 @@ fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_] {
     #|    pageInfo { hasNextPage endCursor }
     #|  }
     #|}
-  GraphQLRequest::new(query, self).send()
+  GraphQLRequest::new(query, self).send_cached("search", CACHE_TTL_SEARCH_MS)
 }
 
 ///|
@@ -50,7 +50,7 @@ fn GetAnimeInfo::execute(self : GetAnimeInfo) -> Result[Json, @types.Error_] {
     #|    subtype
     #|  }
     #|}
-  GraphQLRequest::new(query, self).send()
+  GraphQLRequest::new(query, self).send_cached("info", CACHE_TTL_SERIES_MS)
 }
 
 ///|
@@ -89,7 +89,7 @@ fn GetAnimeRelated::execute(
     #|    }
     #|  }
     #|}
-  GraphQLRequest::new(query, self).send()
+  GraphQLRequest::new(query, self).send_cached("related", CACHE_TTL_SERIES_MS)
 }
 
 ///|
@@ -123,5 +123,8 @@ fn GetAnimeEpisodes::execute(
     #|    }
     #|  }
     #|}
-  GraphQLRequest::new(query, self).send()
+  GraphQLRequest::new(query, self).send_cached(
+    "episodes",
+    CACHE_TTL_EPISODES_MS,
+  )
 }
