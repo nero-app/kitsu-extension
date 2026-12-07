@@ -22,7 +22,7 @@ pub fn[V] GraphQLRequest::new(
 }
 
 ///|
-pub fn[V : ToJson] GraphQLRequest::send(
+pub async fn[V : ToJson] GraphQLRequest::send(
   self : GraphQLRequest[V],
 ) -> Result[Json, @types.Error_] {
   self.send_request(
@@ -31,10 +31,10 @@ pub fn[V : ToJson] GraphQLRequest::send(
 }
 
 ///|
-pub fn[V : ToJson] GraphQLRequest::send_cached(
+pub async fn[V : ToJson] GraphQLRequest::send_cached(
   self : GraphQLRequest[V],
   scope : String,
-  ttl_ms : UInt,
+  ttl_ms : UInt32,
 ) -> Result[Json, @types.Error_] {
   let key = "kitsu.cache.\{scope}:\{self.variables.to_json().stringify()}"
   if cache_get(key) is Some(cached) {
@@ -50,15 +50,16 @@ pub fn[V : ToJson] GraphQLRequest::send_cached(
 }
 
 ///|
-fn[V : ToJson] GraphQLRequest::send_request(
+async fn[V : ToJson] GraphQLRequest::send_request(
   self : GraphQLRequest[V],
   request : @request.Request,
 ) -> Result[Json, @types.Error_] {
-  let response = match
-    request
-    .follow_redirects(false)
-    .header("Accept", "application/json")
-    .bind(request => request.with_json(self).send()) {
+  let request = match
+    request.follow_redirects(false).header("Accept", "application/json") {
+    Ok(request) => request
+    Err(error) => return Err(error.into_nero())
+  }
+  let response = match request.with_json(self).send() {
     Ok(response) => response
     Err(error) => return Err(error.into_nero())
   }
@@ -95,7 +96,7 @@ fn @request.RequestError::into_nero(
 }
 
 ///|
-pub fn[V : ToJson, T : FromJson, U] GraphQLRequest::send_authenticated(
+pub async fn[V : ToJson, T : FromJson, U] GraphQLRequest::send_authenticated(
   self : GraphQLRequest[V],
   resolve : (T) -> Result[U, @types.Error_],
 ) -> Result[U, @types.Error_] {
@@ -104,13 +105,16 @@ pub fn[V : ToJson, T : FromJson, U] GraphQLRequest::send_authenticated(
       Ok(token) => token
       Err(error) => return Err(error)
     }
-    let result = @request.Request::new(
-        @request.Method::Post,
-        KITSU_GRAPHQL_ENDPOINT,
-      )
-      .header("Authorization", "Bearer " + token)
-      .map_err(error => error.into_nero())
-      .bind(request => self.send_request(request))
+    let request = match
+      @request.Request::new(@request.Method::Post, KITSU_GRAPHQL_ENDPOINT).header(
+        "Authorization",
+        "Bearer " + token,
+      ) {
+      Ok(request) => request
+      Err(error) => return Err(error.into_nero())
+    }
+    let result = self
+      .send_request(request)
       .bind(json => decode_authenticated_response(json))
       .bind(resolve)
     match result {

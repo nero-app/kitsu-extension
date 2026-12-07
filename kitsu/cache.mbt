@@ -2,22 +2,22 @@
 const CACHE_LOG_CONTEXT : String = "cache"
 
 ///|
-const CACHE_TTL_SEARCH_MS : UInt = 600_000U
+const CACHE_TTL_SEARCH_MS : UInt32 = 600_000U
 
 ///|
-const CACHE_TTL_TRENDING_MS : UInt = 900_000U
+const CACHE_TTL_TRENDING_MS : UInt32 = 900_000U
 
 ///|
-const CACHE_TTL_EPISODES_MS : UInt = 1_800_000U
+const CACHE_TTL_EPISODES_MS : UInt32 = 1_800_000U
 
 ///|
-const CACHE_TTL_STATUS_MS : UInt = 1_800_000U
+const CACHE_TTL_STATUS_MS : UInt32 = 1_800_000U
 
 ///|
-const CACHE_TTL_SERIES_MS : UInt = 3_600_000U
+const CACHE_TTL_SERIES_MS : UInt32 = 3_600_000U
 
 ///|
-fn cache_get(key : String) -> Json? {
+async fn cache_get(key : String) -> Json? {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket
     Err(_) => return None
@@ -47,7 +47,7 @@ fn cache_get(key : String) -> Json? {
 }
 
 ///|
-fn cache_set(key : String, value : Json, ttl_ms : UInt) -> Unit {
+async fn cache_set(key : String, value : Json, ttl_ms : UInt32) -> Unit {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket
     Err(_) => return

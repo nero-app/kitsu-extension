@@ -1,5 +1,7 @@
 ///|
-pub fn get_sections() -> Result[Array[Section], @types.Error_] {
+pub async fn get_sections(
+  _background_group : @async-core.TaskGroup[Unit],
+) -> Result[Array[Section], @types.Error_] {
   let trending = match @kitsu.get_trending_anime(6, None) {
     Ok(page) => page.series
     Err(error) => return Err(error)
@@ -43,13 +45,18 @@ pub fn get_sections() -> Result[Array[Section], @types.Error_] {
 }
 
 ///|
-pub fn get_collection(
+pub async fn get_collection(
   collection_id : String,
   cursor : String?,
+  background_group : @async-core.TaskGroup[Unit],
 ) -> Result[@types.SeriesPage, @types.Error_] {
   match collection_id {
     "watching" =>
-      @tracker.list_entries(@tracker.WatchStatus::WATCHING, cursor).map(page => @types.SeriesPage::{
+      @tracker.list_entries(
+        @tracker.WatchStatus::WATCHING,
+        cursor,
+        background_group,
+      ).map(page => @types.SeriesPage::{
         series: page.entries.map(entry => entry.series),
         cursor: page.cursor,
       })

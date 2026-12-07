@@ -1,12 +1,12 @@
+warnings = "-44"
+
 import {
   "kitsu_extractor/gen/interface/nero/extension/discover",
   "kitsu_extractor/gen/interface/nero/extension/extractor",
   "kitsu_extractor/gen/interface/nero/extension/tracker",
 }
 
-warnings = "-44"
-
-pkgtype(kind: "foreign_library")
+supported_targets = "+wasm"
 
 options(
   link: {
@@ -15,30 +15,30 @@ options(
       "heap-start-address": 16,
       "exports": [
         "mbt_ffi_cabi_realloc:cabi_realloc",
-        "wasmExportFilters:nero:extension/extractor@0.1.0-draft-2026-12-04#filters",
-        "wasmExportFiltersPostReturn:cabi_post_nero:extension/extractor@0.1.0-draft-2026-12-04#filters",
-        "wasmExportGetCollection:nero:extension/discover@0.1.0-draft-2026-12-04#get-collection",
-        "wasmExportGetCollectionPostReturn:cabi_post_nero:extension/discover@0.1.0-draft-2026-12-04#get-collection",
-        "wasmExportGetEntry:nero:extension/tracker@0.1.0-draft-2026-12-04#get-entry",
-        "wasmExportGetEntryPostReturn:cabi_post_nero:extension/tracker@0.1.0-draft-2026-12-04#get-entry",
-        "wasmExportGetRelatedSeries:nero:extension/extractor@0.1.0-draft-2026-12-04#get-related-series",
-        "wasmExportGetRelatedSeriesPostReturn:cabi_post_nero:extension/extractor@0.1.0-draft-2026-12-04#get-related-series",
-        "wasmExportGetSections:nero:extension/discover@0.1.0-draft-2026-12-04#get-sections",
-        "wasmExportGetSectionsPostReturn:cabi_post_nero:extension/discover@0.1.0-draft-2026-12-04#get-sections",
-        "wasmExportGetSeriesEpisodes:nero:extension/extractor@0.1.0-draft-2026-12-04#get-series-episodes",
-        "wasmExportGetSeriesEpisodesPostReturn:cabi_post_nero:extension/extractor@0.1.0-draft-2026-12-04#get-series-episodes",
-        "wasmExportGetSeriesInfo:nero:extension/extractor@0.1.0-draft-2026-12-04#get-series-info",
-        "wasmExportGetSeriesInfoPostReturn:cabi_post_nero:extension/extractor@0.1.0-draft-2026-12-04#get-series-info",
-        "wasmExportGetSeriesVideos:nero:extension/extractor@0.1.0-draft-2026-12-04#get-series-videos",
-        "wasmExportGetSeriesVideosPostReturn:cabi_post_nero:extension/extractor@0.1.0-draft-2026-12-04#get-series-videos",
-        "wasmExportListEntries:nero:extension/tracker@0.1.0-draft-2026-12-04#list-entries",
-        "wasmExportListEntriesPostReturn:cabi_post_nero:extension/tracker@0.1.0-draft-2026-12-04#list-entries",
-        "wasmExportRemoveEntry:nero:extension/tracker@0.1.0-draft-2026-12-04#remove-entry",
-        "wasmExportRemoveEntryPostReturn:cabi_post_nero:extension/tracker@0.1.0-draft-2026-12-04#remove-entry",
-        "wasmExportSaveEntry:nero:extension/tracker@0.1.0-draft-2026-12-04#save-entry",
-        "wasmExportSaveEntryPostReturn:cabi_post_nero:extension/tracker@0.1.0-draft-2026-12-04#save-entry",
-        "wasmExportSearch:nero:extension/extractor@0.1.0-draft-2026-12-04#search",
-        "wasmExportSearchPostReturn:cabi_post_nero:extension/extractor@0.1.0-draft-2026-12-04#search",
+        "wasmExportAsyncFilters:[callback][async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#filters",
+        "wasmExportAsyncGetCollection:[callback][async-lift]nero:extension/discover@0.1.0-draft-2026-12-06#get-collection",
+        "wasmExportAsyncGetEntry:[callback][async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#get-entry",
+        "wasmExportAsyncGetRelatedSeries:[callback][async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-related-series",
+        "wasmExportAsyncGetSections:[callback][async-lift]nero:extension/discover@0.1.0-draft-2026-12-06#get-sections",
+        "wasmExportAsyncGetSeriesEpisodes:[callback][async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-series-episodes",
+        "wasmExportAsyncGetSeriesInfo:[callback][async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-series-info",
+        "wasmExportAsyncGetSeriesVideos:[callback][async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-series-videos",
+        "wasmExportAsyncListEntries:[callback][async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#list-entries",
+        "wasmExportAsyncRemoveEntry:[callback][async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#remove-entry",
+        "wasmExportAsyncSaveEntry:[callback][async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#save-entry",
+        "wasmExportAsyncSearch:[callback][async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#search",
+        "wasmExportFilters:[async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#filters",
+        "wasmExportGetCollection:[async-lift]nero:extension/discover@0.1.0-draft-2026-12-06#get-collection",
+        "wasmExportGetEntry:[async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#get-entry",
+        "wasmExportGetRelatedSeries:[async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-related-series",
+        "wasmExportGetSections:[async-lift]nero:extension/discover@0.1.0-draft-2026-12-06#get-sections",
+        "wasmExportGetSeriesEpisodes:[async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-series-episodes",
+        "wasmExportGetSeriesInfo:[async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-series-info",
+        "wasmExportGetSeriesVideos:[async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#get-series-videos",
+        "wasmExportListEntries:[async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#list-entries",
+        "wasmExportRemoveEntry:[async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#remove-entry",
+        "wasmExportSaveEntry:[async-lift]nero:extension/tracker@0.1.0-draft-2026-12-06#save-entry",
+        "wasmExportSearch:[async-lift]nero:extension/extractor@0.1.0-draft-2026-12-06#search",
       ],
     },
   },

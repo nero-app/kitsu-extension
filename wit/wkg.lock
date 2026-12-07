@@ -7,41 +7,36 @@ name = "nero:extension"
 registry = "ghcr.io"
 
 [[packages.versions]]
-requirement = "=0.1.0-draft-2026-10-15"
-version = "0.1.0-draft-2026-10-15"
-digest = "sha256:b3e5f2138036f47acb1e0a2f8df7320fb4e9f10ca2b763d2a33b0ec6e4466050"
-
-[[packages.versions]]
-requirement = "=0.1.0-draft-2026-12-04"
-version = "0.1.0-draft-2026-12-04"
-digest = "sha256:130ad498bcfe5d883af8837ec57ddea959785db443defd636c480cf2e20cbaa6"
+requirement = "=0.1.0-draft-2026-12-06"
+version = "0.1.0-draft-2026-12-06"
+digest = "sha256:720c7dfab0772f9d983e120efe5ff51dcbe12e5b7fd82265d9388ab2a2aee8de"
 
 [[packages]]
 name = "nero:keyvalue-ttl"
 registry = "ghcr.io"
 
 [[packages.versions]]
-requirement = "=0.1.0-draft-2026-10-15"
-version = "0.1.0-draft-2026-10-15"
-digest = "sha256:dff119860d4093a008a9272d2aef8aa9535cf8c4512f9fa446bb380c92a6bedd"
+requirement = "=0.1.0-draft-2026-12-06"
+version = "0.1.0-draft-2026-12-06"
+digest = "sha256:2f1cfdb48f20de153624b7db64ad07cd865ac675a1a367dd2166f14bb0ee4187"
 
 [[packages]]
 name = "nero:portal"
 registry = "ghcr.io"
 
 [[packages.versions]]
-requirement = "=0.1.0-draft-2026-10-15"
-version = "0.1.0-draft-2026-10-15"
-digest = "sha256:3ee504015c34a51e6a4d0eb5e10d5bd1173942a833b75bb02b6643aac34a02ec"
+requirement = "=0.1.0-draft-2026-12-06"
+version = "0.1.0-draft-2026-12-06"
+digest = "sha256:89be00c91a42342914da9fe45c58019534aced09474b04d860c473bc522f1bc7"
 
 [[packages]]
 name = "wasi:http"
 registry = "wasi.dev"
 
 [[packages.versions]]
-requirement = "=0.2.7"
-version = "0.2.7"
-digest = "sha256:aa143bca1ca1a119291e8c8f7edf747137195078527bcabd4213de24bb034f24"
+requirement = "=0.3.0"
+version = "0.3.0"
+digest = "sha256:92cd8f3730c00226dc15626a2e7b21834dd187fc221f09818720d228585bbbf7"
 
 [[packages]]
 name = "wasi:logging"

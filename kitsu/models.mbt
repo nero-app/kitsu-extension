@@ -296,9 +296,16 @@ pub fn media_resource_from_url(url : String) -> @types.MediaResource? {
     Some(index) => (rest[0:index].to_owned(), rest[index:].to_owned())
     None => (rest.to_owned(), "/")
   }
-  let request = @types0.OutgoingRequest::outgoing_request(
-    @types0.Fields::fields(),
+  let trailers : @async_core.Future[Result[@types0.Fields?, @types0.ErrorCode]] = @async_core.Future::ready(
+    Ok(None),
   )
+  let (request, done) = @types0.Request::new(
+    @types0.Fields::fields(),
+    None,
+    trailers,
+    None,
+  )
+  done.drop_sync()
   guard request.set_method(@types0.Method::Get) is Ok(_) else { return None }
   guard request.set_scheme(Some(@types0.Scheme::Https)) is Ok(_) else {
     return None

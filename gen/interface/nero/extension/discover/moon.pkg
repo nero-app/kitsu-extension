@@ -1,4 +1,5 @@
 import {
+  "kitsu_extractor/async-core",
   "kitsu_extractor/gen/interface/nero/extension/tracker",
   "kitsu_extractor/interface/nero/extension/types",
   "kitsu_extractor/interface/wasi/http/types" @types0,

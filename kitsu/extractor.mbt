@@ -2,12 +2,12 @@
 const PAGE_SIZE : Int32 = 20
 
 ///|
-pub fn filters() -> Result[Array[@types.FilterCategory], @types.Error_] {
+pub async fn filters() -> Result[Array[@types.FilterCategory], @types.Error_] {
   Ok([])
 }
 
 ///|
-pub fn search(
+pub async fn search(
   query : String,
   cursor : String?,
   _filters : Array[@types.SearchFilter],
@@ -41,7 +41,7 @@ pub fn search(
 }
 
 ///|
-pub fn get_series_info(
+pub async fn get_series_info(
   series_id : String,
 ) -> Result[@types.Series, @types.Error_] {
   let operation = GetAnimeInfo::{ id: series_id, }
@@ -64,7 +64,7 @@ pub fn get_series_info(
 }
 
 ///|
-pub fn get_related_series(
+pub async fn get_related_series(
   series_id : String,
   cursor : String?,
 ) -> Result[@types.RelatedSeriesPage, @types.Error_] {
@@ -101,7 +101,7 @@ pub fn get_related_series(
 }
 
 ///|
-pub fn get_series_episodes(
+pub async fn get_series_episodes(
   series_id : String,
   cursor : String?,
 ) -> Result[@types.EpisodesPage, @types.Error_] {

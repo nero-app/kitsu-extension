@@ -5,7 +5,7 @@ priv struct GetGlobalTrending {
 } derive(ToJson)
 
 ///|
-fn GetGlobalTrending::execute(
+async fn GetGlobalTrending::execute(
   self : GetGlobalTrending,
 ) -> Result[Json, @types.Error_] {
   @logging.log(
@@ -42,7 +42,7 @@ priv struct GetAnimeByStatus {
 } derive(ToJson)
 
 ///|
-fn GetAnimeByStatus::execute(
+async fn GetAnimeByStatus::execute(
   self : GetAnimeByStatus,
 ) -> Result[Json, @types.Error_] {
   @logging.log(
@@ -77,7 +77,7 @@ priv struct KitsuAnimeByStatusDataJson {
 } derive(FromJson(fields(anime_by_status(rename="animeByStatus"))))
 
 ///|
-pub fn get_trending_anime(
+pub async fn get_trending_anime(
   first : Int32,
   cursor : String?,
 ) -> Result[@types.SeriesPage, @types.Error_] {
@@ -107,7 +107,7 @@ pub fn get_trending_anime(
 }
 
 ///|
-pub fn get_anime_by_status(
+pub async fn get_anime_by_status(
   status : String,
   cursor : String?,
 ) -> Result[@types.SeriesPage, @types.Error_] {

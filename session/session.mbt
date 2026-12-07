@@ -47,7 +47,7 @@ impl FromJson for Token with fn from_json(json, path) {
 }
 
 ///|
-fn Token::load() -> Result[Token?, @types.Error_] {
+async fn Token::load() -> Result[Token?, @types.Error_] {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket
     Err(_) => {
@@ -103,7 +103,7 @@ fn Token::load() -> Result[Token?, @types.Error_] {
 }
 
 ///|
-fn Token::store(self : Token) -> Result[Unit, @types.Error_] {
+async fn Token::store(self : Token) -> Result[Unit, @types.Error_] {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket
     Err(_) => {
@@ -135,7 +135,7 @@ fn Token::store(self : Token) -> Result[Unit, @types.Error_] {
 }
 
 ///|
-fn Token::refresh(self : Token) -> Result[Token, @types.Error_] {
+async fn Token::refresh(self : Token) -> Result[Token, @types.Error_] {
   guard self.refresh_token is Some(refresh_token) else {
     @logging.log(
       @logging.Level::DEBUG,
@@ -156,7 +156,7 @@ fn Token::refresh(self : Token) -> Result[Token, @types.Error_] {
 }
 
 ///|
-fn[T : ToJson] exchange(payload : T) -> Result[Token, @types.Error_] {
+async fn[T : ToJson] exchange(payload : T) -> Result[Token, @types.Error_] {
   let response = match
     @request.Request::new(@request.Method::Post, TOKEN_ENDPOINT)
     .follow_redirects(false)
@@ -228,7 +228,7 @@ fn[T : ToJson] exchange(payload : T) -> Result[Token, @types.Error_] {
 }
 
 ///|
-fn login() -> Result[Token, @types.Error_] {
+async fn login() -> Result[Token, @types.Error_] {
   @logging.log(@logging.Level::DEBUG, LOG_CONTEXT, "Requesting Kitsu sign-in.")
   let username = @interaction.request_text({
     title: "Sign in to Kitsu",
@@ -267,12 +267,12 @@ fn login() -> Result[Token, @types.Error_] {
 }
 
 ///|
-pub fn is_authenticated() -> Bool {
+pub async fn is_authenticated() -> Bool {
   Token::load() is Ok(Some(_))
 }
 
 ///|
-pub fn access_token(refresh~ : Bool = false) -> Result[String, @types.Error_] {
+pub async fn access_token(refresh~ : Bool = false) -> Result[String, @types.Error_] {
   let stored = match Token::load() {
     Ok(stored) => stored
     Err(error) => return Err(error)
@@ -297,5 +297,8 @@ pub fn access_token(refresh~ : Bool = false) -> Result[String, @types.Error_] {
       Err(error) => return Err(error)
     }
   }
-  login().bind(token => token.store().map(_ => token.access_token))
+  match login() {
+    Ok(token) => token.store().map(_ => token.access_token)
+    Err(error) => Err(error)
+  }
 }

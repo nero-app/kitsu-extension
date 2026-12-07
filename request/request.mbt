@@ -139,11 +139,10 @@ pub fn Request::follow_redirects(self : Request, enabled : Bool) -> Request {
 }
 
 ///|
-pub fn Request::send(self : Request) -> Result[Response, RequestError] {
+pub async fn Request::send(self : Request) -> Result[Response, RequestError] {
   let mut url = self.url
   let method_name = @debug.to_string(self.method_)
   for redirects = 0; redirects < 6; redirects = redirects + 1 {
-    let started = @clock.now()
     @logging.log(
       @logging.Level::DEBUG,
       LOG_CONTEXT,
@@ -155,7 +154,7 @@ pub fn Request::send(self : Request) -> Result[Response, RequestError] {
         @logging.log(
           @logging.Level::ERROR,
           LOG_CONTEXT,
-          "Request to \{url} failed after \{elapsed_ms(started)} ms: \{error.message()}.",
+          "Request to \{url} failed: \{error.message()}.",
         )
         return Err(error)
       }
@@ -167,7 +166,7 @@ pub fn Request::send(self : Request) -> Result[Response, RequestError] {
         @logging.Level::DEBUG
       },
       LOG_CONTEXT,
-      "Received \{response.status_code} from \{url} (\{response.body.length()} bytes, \{elapsed_ms(started)} ms).",
+      "Received \{response.status_code} from \{url} (\{response.body.length()} bytes).",
     )
     let is_redirect = match response.status_code {
       301 | 302 | 303 | 307 | 308 => true
@@ -216,12 +215,7 @@ pub fn Request::send(self : Request) -> Result[Response, RequestError] {
 }
 
 ///|
-fn elapsed_ms(started : UInt64) -> String {
-  ((@clock.now() - started) / 1000000UL).to_string()
-}
-
-///|
-fn Request::execute(
+async fn Request::execute(
   self : Request,
   url : String,
 ) -> Result[Response, RequestError] {
@@ -242,93 +236,74 @@ fn Request::execute(
     Ok(fields) => fields
     Err(_) => return Err(InvalidHeader("invalid HTTP headers"))
   }
-  let outgoing = @http.OutgoingRequest::outgoing_request(fields)
+  let contents : @async_core.Stream[Byte]? = match self.body {
+    Some(body) => {
+      @logging.log(
+        @logging.Level::TRACE,
+        LOG_CONTEXT,
+        "Writing HTTP request body (\{body.length()} bytes).",
+      )
+      Some(
+        @async_core.Stream::produce(async fn(sink) {
+          let _ = sink.write_all_bytes(body[:])
+        }),
+      )
+    }
+    None => None
+  }
+  let trailers : @async_core.Future[Result[@http.Fields?, @http.ErrorCode]] = @async_core.Future::ready(
+    Ok(None),
+  )
+  let (outgoing, req_done) = @http.Request::new(
+    fields,
+    contents,
+    trailers,
+    None,
+  )
   guard outgoing.set_method(self.method_.to_wasi()) is Ok(_) else {
+    outgoing.drop()
+    req_done.drop()
     return Err(InvalidUrl("invalid HTTP method"))
   }
   guard outgoing.set_scheme(Some(scheme)) is Ok(_) else {
+    outgoing.drop()
+    req_done.drop()
     return Err(InvalidUrl("invalid URL scheme"))
   }
   guard outgoing.set_authority(Some(authority)) is Ok(_) else {
+    outgoing.drop()
+    req_done.drop()
     return Err(InvalidUrl("invalid URL authority"))
   }
   guard outgoing.set_path_with_query(Some(path)) is Ok(_) else {
+    outgoing.drop()
+    req_done.drop()
     return Err(InvalidUrl("invalid URL path"))
-  }
-  if self.body is Some(body) {
-    @logging.log(
-      @logging.Level::TRACE,
-      LOG_CONTEXT,
-      "Writing HTTP request body (\{body.length()} bytes).",
-    )
-    let outgoing_body = match outgoing.body() {
-      Ok(body) => body
-      Err(_) => return Err(Io("could not open request body"))
-    }
-    let stream = match outgoing_body.write() {
-      Ok(stream) => stream
-      Err(_) => return Err(Io("could not open request stream"))
-    }
-    guard stream.blocking_write_and_flush(body[0:].to_fixedarray()) is Ok(_) else {
-      stream.drop()
-      return Err(Io("could not write request body"))
-    }
-    stream.drop()
-    match @http.OutgoingBody::finish(outgoing_body, None) {
-      Ok(_) => ()
-      Err(error) => return Err(Http(error))
-    }
   }
   @logging.log(
     @logging.Level::TRACE,
     LOG_CONTEXT,
     "Sending HTTP request to \{authority}.",
   )
-  let future = match @outgoing.handle(outgoing, None) {
-    Ok(future) => future
-    Err(error) => return Err(Http(error))
-  }
-  let pollable = future.subscribe()
-  @logging.log(
-    @logging.Level::TRACE,
-    LOG_CONTEXT,
-    "Waiting for HTTP response from \{authority}.",
-  )
-  pollable.block()
-  pollable.drop()
-  let incoming = match future.get() {
-    Some(Ok(Ok(response))) => response
-    Some(Ok(Err(error))) => {
-      future.drop()
+  let incoming = match @client.send(outgoing) {
+    Ok(response) => response
+    Err(error) => {
+      req_done.drop()
       return Err(Http(error))
     }
-    _ => {
-      future.drop()
-      return Err(Io("HTTP response was not ready"))
-    }
   }
-  future.drop()
-  let status_code = incoming.status()
-  let incoming_headers = incoming.headers()
+  req_done.drop()
+  let status_code = incoming.get_status_code()
+  let incoming_headers = incoming.get_headers()
   let headers : Array[(String, Bytes)] = []
-  for header in incoming_headers.entries() {
+  for header in incoming_headers.copy_all() {
     headers.push((header.0, Bytes::from_array(header.1)))
   }
   incoming_headers.drop()
-  let body = match incoming.consume() {
-    Ok(body) => body
-    Err(_) => {
-      incoming.drop()
-      return Err(Io("could not consume response body"))
-    }
-  }
-  let input = match body.stream() {
-    Ok(input) => input
-    Err(_) => {
-      incoming.drop()
-      return Err(Io("could not open response stream"))
-    }
-  }
+  let (stream, res_trailers) = @http.Response::consume_body(
+    incoming,
+    @async_core.Future::ready(Ok(())),
+  )
   let content = @buffer.Buffer(size_hint=65536)
   @logging.log(
     @logging.Level::TRACE,
@@ -336,20 +311,13 @@ fn Request::execute(
     "Reading HTTP response from \{authority}.",
   )
   for ;; {
-    match input.blocking_read(65536UL) {
-      Ok(chunk) => content.write_bytes(Bytes::from_array(chunk))
-      Err(@streams.StreamError::Closed) => break
-      Err(_) => {
-        input.drop()
-        incoming.drop()
-        return Err(Io("failed while reading response body"))
-      }
+    match stream.read(65536) {
+      Some(chunk) => content.write_bytes(Bytes::from_array(chunk))
+      None => break
     }
   }
-  input.drop()
-  let trailers = @http.IncomingBody::finish(body)
-  trailers.drop()
-  incoming.drop()
+  stream.drop()
+  res_trailers.drop()
   Ok({ status_code, headers, body: content.to_bytes(), })
 }
 

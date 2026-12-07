@@ -6,7 +6,7 @@ priv struct SearchAnime {
 } derive(ToJson)
 
 ///|
-fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_] {
+async fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
     GRAPHQL_LOG_CONTEXT,
@@ -34,7 +34,7 @@ priv struct GetAnimeInfo {
 } derive(ToJson)
 
 ///|
-fn GetAnimeInfo::execute(self : GetAnimeInfo) -> Result[Json, @types.Error_] {
+async fn GetAnimeInfo::execute(self : GetAnimeInfo) -> Result[Json, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
     GRAPHQL_LOG_CONTEXT,
@@ -61,7 +61,7 @@ priv struct GetAnimeRelated {
 } derive(ToJson)
 
 ///|
-fn GetAnimeRelated::execute(
+async fn GetAnimeRelated::execute(
   self : GetAnimeRelated,
 ) -> Result[Json, @types.Error_] {
   @logging.log(
@@ -100,7 +100,7 @@ priv struct GetAnimeEpisodes {
 } derive(ToJson)
 
 ///|
-fn GetAnimeEpisodes::execute(
+async fn GetAnimeEpisodes::execute(
   self : GetAnimeEpisodes,
 ) -> Result[Json, @types.Error_] {
   @logging.log(

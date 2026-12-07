@@ -2,9 +2,10 @@
 const LOG_CONTEXT : String = "tracker"
 
 ///|
-pub fn list_entries(
+pub async fn list_entries(
   status : WatchStatus,
   cursor : String?,
+  _background_group : @async-core.TaskGroup[Unit],
 ) -> Result[EntriesPage, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
@@ -85,7 +86,7 @@ pub fn list_entries(
 }
 
 ///|
-fn find_entry(series_id : String) -> Result[LibraryEntryJson?, @types.Error_] {
+async fn find_entry(series_id : String) -> Result[LibraryEntryJson?, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
     LOG_CONTEXT,
@@ -122,7 +123,10 @@ fn find_entry(series_id : String) -> Result[LibraryEntryJson?, @types.Error_] {
 }
 
 ///|
-pub fn get_entry(series_id : String) -> Result[Entry?, @types.Error_] {
+pub async fn get_entry(
+  series_id : String,
+  _background_group : @async-core.TaskGroup[Unit],
+) -> Result[Entry?, @types.Error_] {
   match find_entry(series_id) {
     Ok(Some(entry)) =>
       entry
@@ -142,10 +146,11 @@ pub fn get_entry(series_id : String) -> Result[Entry?, @types.Error_] {
 }
 
 ///|
-pub fn save_entry(
+pub async fn save_entry(
   series_id : String,
   status : WatchStatus,
   details : EntryDetails,
+  _background_group : @async-core.TaskGroup[Unit],
 ) -> Result[Entry, @types.Error_] {
   let input = match details.to_kitsu(status) {
     Ok(input) => input
@@ -207,7 +212,10 @@ pub fn save_entry(
 }
 
 ///|
-pub fn remove_entry(series_id : String) -> Result[Unit, @types.Error_] {
+pub async fn remove_entry(
+  series_id : String,
+  _background_group : @async-core.TaskGroup[Unit],
+) -> Result[Unit, @types.Error_] {
   let existing = match find_entry(series_id) {
     Ok(Some(entry)) => entry
     Ok(None) => {
