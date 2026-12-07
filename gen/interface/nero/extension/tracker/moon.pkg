@@ -1,9 +1,9 @@
 import {
-  "kitsu_extractor/async-core",
-  "kitsu_extractor/interface/wasi/logging/logging",
-  "kitsu_extractor/interface/nero/extension/types",
-  "kitsu_extractor/interface/wasi/http/types" @types0,
-  "kitsu_extractor/kitsu",
+  "kitsu_extension/async-core",
+  "kitsu_extension/interface/wasi/logging/logging",
+  "kitsu_extension/interface/nero/extension/types",
+  "kitsu_extension/interface/wasi/http/types" @types0,
+  "kitsu_extension/kitsu",
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
 }

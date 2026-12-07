@@ -1,9 +1,9 @@
 import {
-  "kitsu_extractor/interface/wasi/logging/logging",
-  "kitsu_extractor/request",
-  "kitsu_extractor/interface/nero/extension/types",
-  "kitsu_extractor/interface/nero/portal/interaction",
-  "kitsu_extractor/interface/nero/keyvalue-ttl/store",
+  "kitsu_extension/interface/wasi/logging/logging",
+  "kitsu_extension/request",
+  "kitsu_extension/interface/nero/extension/types",
+  "kitsu_extension/interface/nero/portal/interaction",
+  "kitsu_extension/interface/nero/keyvalue-ttl/store",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 }

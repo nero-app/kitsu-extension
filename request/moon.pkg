@@ -1,9 +1,9 @@
 import {
   "moonbitlang/core/debug",
-  "kitsu_extractor/async-core" @async_core,
-  "kitsu_extractor/interface/wasi/logging/logging",
-  "kitsu_extractor/interface/wasi/http/types" @http,
-  "kitsu_extractor/interface/wasi/http/client" @client,
+  "kitsu_extension/async-core" @async_core,
+  "kitsu_extension/interface/wasi/logging/logging",
+  "kitsu_extension/interface/wasi/http/types" @http,
+  "kitsu_extension/interface/wasi/http/client" @client,
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",

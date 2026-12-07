@@ -1,7 +1,7 @@
 warnings = "-44"
 
 import {
-  "kitsu_extractor/async-core",
+  "kitsu_extension/async-core",
 }
 
 supported_targets = "+wasm"

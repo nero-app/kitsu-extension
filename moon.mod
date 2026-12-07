@@ -1,3 +1,4 @@
-name = "kitsu_extractor"
+name = "kitsu_extension"
+version = "0.1.0"
 
 preferred_target = "wasm"

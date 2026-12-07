@@ -1,0 +1,63 @@
+name: Release extension
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-kitsu-extension
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from moon.mod
+        id: version
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' moon.mod)
+          if [[ -z "$version" ]]; then
+            echo "Missing version in moon.mod" >&2
+            exit 1
+          fi
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install cargo-binstall
+        uses: cargo-bins/cargo-binstall@v1
+
+      - name: Install wasm-tools
+        run: cargo binstall -y wasm-tools
+
+      - name: Build component
+        run: |
+          moon build --target wasm --release
+          wasm-tools component embed wit _build/wasm/release/build/gen/gen.wasm --encoding utf16 -o _build/embedded.wasm
+          wasm-tools component new _build/embedded.wasm -o _build/component.wasm
+          wasm-tools metadata add --name kitsu-extension --version "${{ steps.version.outputs.version }}" _build/component.wasm -o kitsu-extension.wasm
+          wasm-tools validate --features all kitsu-extension.wasm
+
+      - name: Upload preview artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitsu-extension-${{ steps.version.outputs.version }}
+          path: kitsu-extension.wasm
+          if-no-files-found: error
+
+      - name: Upload release asset
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" kitsu-extension.wasm --clobber

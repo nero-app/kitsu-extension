@@ -1,9 +1,9 @@
 warnings = "-44"
 
 import {
-  "kitsu_extractor/gen/interface/nero/extension/discover",
-  "kitsu_extractor/gen/interface/nero/extension/extractor",
-  "kitsu_extractor/gen/interface/nero/extension/tracker",
+  "kitsu_extension/gen/interface/nero/extension/discover",
+  "kitsu_extension/gen/interface/nero/extension/extractor",
+  "kitsu_extension/gen/interface/nero/extension/tracker",
 }
 
 supported_targets = "+wasm"
