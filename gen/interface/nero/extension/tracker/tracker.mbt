@@ -20,7 +20,9 @@ pub async fn list_entries(
     @kitsu.GraphQLRequest::new(
       LIST_ENTRIES_QUERY + "\n" + ENTRY_FRAGMENT,
       variables,
-    ).send_authenticated(data => Ok(data)) {
+    ).send_authenticated_cached("list", @kitsu.CACHE_TTL_TRACKER_MS, data => {
+      Ok(data)
+    }) {
     Ok(data) => data
     Err(error) => {
       @logging.log(
@@ -86,7 +88,9 @@ pub async fn list_entries(
 }
 
 ///|
-async fn find_entry(series_id : String) -> Result[LibraryEntryJson?, @types.Error_] {
+async fn find_entry(
+  series_id : String,
+) -> Result[LibraryEntryJson?, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
     LOG_CONTEXT,
@@ -97,7 +101,9 @@ async fn find_entry(series_id : String) -> Result[LibraryEntryJson?, @types.Erro
     @kitsu.GraphQLRequest::new(
       GET_ENTRY_QUERY + "\n" + ENTRY_FRAGMENT,
       variables,
-    ).send_authenticated(data => Ok(data)) {
+    ).send_authenticated_cached("entry", @kitsu.CACHE_TTL_TRACKER_MS, data => {
+      Ok(data)
+    }) {
     Ok(data) => data
     Err(error) => {
       @logging.log(
@@ -196,19 +202,30 @@ pub async fn save_entry(
     }
   }
   let variables = MutationVariables::{ input, }
-  @kitsu.GraphQLRequest::new(operation + "\n" + ENTRY_FRAGMENT, variables)
-  .send_authenticated((data : MutationDataJson[LibraryEntryJson]) => {
-    data.result()
-  })
-  .bind(entry => entry.into_nero())
-  .map_err(error => {
-    @logging.log(
-      @logging.Level::WARN,
-      LOG_CONTEXT,
-      "Could not save the library entry for anime \{series_id}: \{@debug.to_string(error)}.",
+  let result = @kitsu.GraphQLRequest::new(
+      operation + "\n" + ENTRY_FRAGMENT,
+      variables,
     )
-    error
-  })
+    .send_authenticated((data : MutationDataJson[LibraryEntryJson]) => {
+      data.result()
+    })
+    .bind(entry => entry.into_nero())
+    .map_err(error => {
+      @logging.log(
+        @logging.Level::WARN,
+        LOG_CONTEXT,
+        "Could not save the library entry for anime \{series_id}: \{@debug.to_string(error)}.",
+      )
+      error
+    })
+  if result is Ok(_) {
+    let statuses = [status.to_kitsu()]
+    if existing is Some(entry) && !statuses.contains(entry.status) {
+      statuses.push(entry.status)
+    }
+    @kitsu.invalidate_tracker_cache(series_id, statuses)
+  }
+  result
 }
 
 ///|
@@ -236,15 +253,19 @@ pub async fn remove_entry(
   let variables = MutationVariables::{
     input: DeleteEntryInput::{ id: existing.id, },
   }
-  @kitsu.GraphQLRequest::new(REMOVE_ENTRY_MUTATION, variables)
-  .send_authenticated((data : MutationDataJson[Json]) => data.result())
-  .map(_ => ())
-  .map_err(error => {
-    @logging.log(
-      @logging.Level::WARN,
-      LOG_CONTEXT,
-      "Could not remove library entry \{existing.id} for anime \{series_id}: \{@debug.to_string(error)}.",
-    )
-    error
-  })
+  let result = @kitsu.GraphQLRequest::new(REMOVE_ENTRY_MUTATION, variables)
+    .send_authenticated((data : MutationDataJson[Json]) => data.result())
+    .map(_ => ())
+    .map_err(error => {
+      @logging.log(
+        @logging.Level::WARN,
+        LOG_CONTEXT,
+        "Could not remove library entry \{existing.id} for anime \{series_id}: \{@debug.to_string(error)}.",
+      )
+      error
+    })
+  if result is Ok(_) {
+    @kitsu.invalidate_tracker_cache(series_id, [existing.status])
+  }
+  result
 }

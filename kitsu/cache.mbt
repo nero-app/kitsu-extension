@@ -17,6 +17,66 @@ const CACHE_TTL_STATUS_MS : UInt32 = 1_800_000U
 const CACHE_TTL_SERIES_MS : UInt32 = 3_600_000U
 
 ///|
+pub const CACHE_TTL_TRACKER_MS : UInt32 = 300_000U
+
+///|
+const TRACKER_CACHE_KEYS : String = "kitsu.cache.tracker.keys"
+
+///|
+async fn tracker_cache_track(key : String) -> Unit {
+  let keys : Array[String] = match cache_get(TRACKER_CACHE_KEYS) {
+    Some(json) => @json.from_json(json) catch { _ => [] }
+    None => []
+  }
+  if !keys.contains(key) {
+    keys.push(key)
+    cache_set(
+      TRACKER_CACHE_KEYS,
+      Json::array(keys.map(Json::string)),
+      CACHE_TTL_TRACKER_MS,
+    )
+  }
+}
+
+///|
+pub async fn invalidate_tracker_cache(
+  series_id : String,
+  statuses : Array[String],
+) -> Unit {
+  let keys : Array[String] = match cache_get(TRACKER_CACHE_KEYS) {
+    Some(json) => @json.from_json(json) catch { _ => [] }
+    None => []
+  }
+  let bucket = match @store.open("") {
+    Ok(bucket) => bucket
+    Err(_) => return
+  }
+  defer bucket.drop()
+  let entry_key = "kitsu.cache.tracker.entry:{\"id\":\"\{series_id}\"}"
+  let _ = bucket.delete(entry_key)
+  let remaining : Array[String] = []
+  for key in keys {
+    let matches_status = statuses
+      .iter()
+      .any(status => key.contains("\"status\":\"\{status}\""))
+    if key == entry_key || matches_status {
+      let _ = bucket.delete(key)
+    } else {
+      remaining.push(key)
+    }
+  }
+  if remaining.is_empty() {
+    let _ = bucket.delete(TRACKER_CACHE_KEYS)
+  } else {
+    cache_set(
+      TRACKER_CACHE_KEYS,
+      Json::array(remaining.map(Json::string)),
+      CACHE_TTL_TRACKER_MS,
+    )
+  }
+}
+
+///|
 async fn cache_get(key : String) -> Json? {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket

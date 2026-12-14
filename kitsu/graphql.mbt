@@ -133,6 +133,27 @@ pub async fn[V : ToJson, T : FromJson, U] GraphQLRequest::send_authenticated(
 }
 
 ///|
+pub async fn[V : ToJson, T : FromJson, R] GraphQLRequest::send_authenticated_cached(
+  self : GraphQLRequest[V],
+  scope : String,
+  ttl_ms : UInt32,
+  resolve : (T) -> Result[R, @types.Error_],
+) -> Result[R, @types.Error_] {
+  let key = "kitsu.cache.tracker.\{scope}:\{self.variables.to_json().stringify()}"
+  if cache_get(key) is Some(cached) {
+    return decode_json(cached).bind(resolve)
+  }
+  match self.send_authenticated((data : Json) => Ok(data)) {
+    Ok(data) => {
+      cache_set(key, data, ttl_ms)
+      tracker_cache_track(key)
+      decode_json(data).bind(resolve)
+    }
+    Err(error) => Err(error)
+  }
+}
+
+///|
 fn[T : FromJson] decode_authenticated_response(
   json : Json,
 ) -> Result[T, @types.Error_] {
