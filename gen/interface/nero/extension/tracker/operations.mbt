@@ -6,7 +6,7 @@ const ENTRY_FRAGMENT : String =
   #|    id
   #|    titles { canonical original romanized translated alternatives localized }
   #|    description(locales: ["en", "en_us", "en_jp", "ja_jp"])
-  #|    posterImage { original { url } }
+  #|    posterImage { views(names: ["medium", "small"]) { name url } original { url } }
   #|    ... on Anime { subtype }
   #|  }
   #|}

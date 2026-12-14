@@ -89,6 +89,15 @@ fn KitsuLocalizedJson::preferred(self : KitsuLocalizedJson) -> String? {
 }
 
 ///|
+pub(all) struct KitsuImageViewJson {
+  name : String
+  url : String
+} derive(FromJson)
+
+///|
+pub extend KitsuImageViewJson with @json.FromJson::{from_json}
+
+///|
 pub(all) struct KitsuOriginalImageJson {
   url : String
 } derive(FromJson)
@@ -99,6 +108,7 @@ pub extend KitsuOriginalImageJson with @json.FromJson::{from_json}
 ///|
 pub(all) struct KitsuImageJson {
   original : KitsuOriginalImageJson
+  views : KitsuNullableJson[Array[KitsuImageViewJson]]?
 } derive(FromJson)
 
 ///|
@@ -325,6 +335,15 @@ pub fn media_resource_from_url(url : String) -> @types.MediaResource? {
 fn KitsuImageJson::into_media_resource(
   self : KitsuImageJson,
 ) -> @types.MediaResource? {
+  if self.views.bind(v => v.to_option()) is Some(views) {
+    for preferred in ["medium", "small"] {
+      for view in views {
+        if view.name == preferred && !view.url.is_empty() {
+          return media_resource_from_url(view.url)
+        }
+      }
+    }
+  }
   media_resource_from_url(self.original.url)
 }
 

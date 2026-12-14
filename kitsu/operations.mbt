@@ -19,7 +19,7 @@ async fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_]
     #|      id
     #|      titles { canonical original romanized translated alternatives localized }
     #|      description(locales: ["en", "en_us", "en_jp", "ja_jp"])
-    #|      posterImage { original { url } }
+    #|      posterImage { views(names: ["medium", "small"]) { name url } original { url } }
     #|      subtype
     #|    }
     #|    pageInfo { hasNextPage endCursor }
@@ -80,7 +80,7 @@ async fn GetAnimeRelated::execute(
     #|            id
     #|            titles { canonical original romanized translated alternatives localized }
     #|            description(locales: ["en", "en_us", "en_jp", "ja_jp"])
-    #|            posterImage { original { url } }
+    #|            posterImage { views(names: ["medium", "small"]) { name url } original { url } }
     #|            subtype
     #|          }
     #|        }
