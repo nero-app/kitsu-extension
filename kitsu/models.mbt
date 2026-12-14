@@ -46,6 +46,12 @@ fn KitsuTitlesJson::into_nero(self : KitsuTitlesJson) -> @types.Titles {
     .iter()
     .filter(value => !value.is_empty())
     .collect()
+  if self.translated.to_option() is Some(translated) &&
+    !translated.is_empty() &&
+    translated != canonical &&
+    !alternatives.contains(translated) {
+    alternatives.push(translated)
+  }
   @types.Titles::{
     canonical,
     original: self.original.to_option().filter(value => !value.is_empty()),
