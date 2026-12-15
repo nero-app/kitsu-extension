@@ -6,7 +6,9 @@ priv struct SearchAnime {
 } derive(ToJson)
 
 ///|
-async fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_] {
+async fn SearchAnime::execute(
+  self : SearchAnime,
+) -> Result[Json, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
     GRAPHQL_LOG_CONTEXT,
@@ -21,6 +23,7 @@ async fn SearchAnime::execute(self : SearchAnime) -> Result[Json, @types.Error_]
     #|      description(locales: ["en", "en_us", "en_jp", "ja_jp"])
     #|      posterImage { views(names: ["medium", "small"]) { name url } original { url } }
     #|      subtype
+    #|      ageRating
     #|    }
     #|    pageInfo { hasNextPage endCursor }
     #|  }
@@ -34,7 +37,9 @@ priv struct GetAnimeInfo {
 } derive(ToJson)
 
 ///|
-async fn GetAnimeInfo::execute(self : GetAnimeInfo) -> Result[Json, @types.Error_] {
+async fn GetAnimeInfo::execute(
+  self : GetAnimeInfo,
+) -> Result[Json, @types.Error_] {
   @logging.log(
     @logging.Level::DEBUG,
     GRAPHQL_LOG_CONTEXT,

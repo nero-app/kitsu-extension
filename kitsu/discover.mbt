@@ -23,6 +23,7 @@ async fn GetGlobalTrending::execute(
     #|        description(locales: ["en", "en_us", "en_jp", "ja_jp"])
     #|        posterImage { original { url } }
     #|        subtype
+    #|        ageRating
     #|      }
     #|    }
     #|    pageInfo { hasNextPage endCursor }
@@ -59,6 +60,7 @@ async fn GetAnimeByStatus::execute(
     #|      description(locales: ["en", "en_us", "en_jp", "ja_jp"])
     #|      posterImage { views(names: ["medium", "small"]) { name url } original { url } }
     #|      subtype
+    #|      ageRating
     #|    }
     #|    pageInfo { hasNextPage endCursor }
     #|  }
@@ -97,7 +99,11 @@ pub async fn get_trending_anime(
       let series : KitsuSeriesJson = @json.from_json(node) catch {
         _ => return None
       }
-      Some(series.into_nero())
+      if series.is_r18() {
+        None
+      } else {
+        Some(series.into_nero())
+      }
     })
     .map(page => {
       let (series, cursor) = page
@@ -124,7 +130,13 @@ pub async fn get_anime_by_status(
       Err(error) => return Err(error)
     }
     data.anime_by_status
-    .paginate(cursor, item => Some(item.into_nero()))
+    .paginate(cursor, item => {
+      if item.is_r18() {
+        None
+      } else {
+        Some(item.into_nero())
+      }
+    })
     .map(page => {
       let (series, cursor) = page
       @types.SeriesPage::{ series, cursor, }

@@ -121,7 +121,17 @@ pub(all) struct KitsuSeriesJson {
   description : KitsuLocalizedJson
   poster_image : KitsuNullableJson[KitsuImageJson]
   subtype : KitsuNullableJson[String]?
-} derive(FromJson(fields(poster_image(rename="posterImage"))))
+  age_rating : KitsuNullableJson[String]?
+} derive (
+  FromJson(
+    fields(poster_image(rename="posterImage"), age_rating(rename="ageRating")),
+  ),
+)
+
+///|
+fn KitsuSeriesJson::is_r18(self : KitsuSeriesJson) -> Bool {
+  self.age_rating.bind(value => value.to_option()) is Some("R18")
+}
 
 ///|
 pub extend KitsuSeriesJson with @json.FromJson::{from_json}
@@ -429,7 +439,13 @@ fn @types.SeriesPage::from_json(
     Err(error) => return Err(error)
   }
   data.search_anime_by_title
-  .paginate(cursor, item => Some(item.into_nero()))
+  .paginate(cursor, item => {
+    if item.is_r18() {
+      None
+    } else {
+      Some(item.into_nero())
+    }
+  })
   .map(page => {
     let (series, cursor) = page
     @types.SeriesPage::{ series, cursor, }
