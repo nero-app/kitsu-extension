@@ -272,7 +272,9 @@ pub async fn is_authenticated() -> Bool {
 }
 
 ///|
-pub async fn access_token(refresh~ : Bool = false) -> Result[String, @types.Error_] {
+pub async fn access_token(
+  refresh~ : Bool = false,
+) -> Result[String, @types.Error_] {
   let stored = match Token::load() {
     Ok(stored) => stored
     Err(error) => return Err(error)
