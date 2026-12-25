@@ -48,84 +48,6 @@ extern "wasm" fn mbt_ffi_free(position : Int32) =
 
 ///|
 #doc(hidden)
-pub fn wasmExportRemoveEntry(p0 : Int32, p1 : Int32) -> Int32 {
-  @tracker.wasmExportRemoveEntry(p0, p1)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetCollection(
-  p0 : Int32,
-  p1 : Int32,
-  p2 : Int32,
-  p3 : Int32,
-  p4 : Int32,
-) -> Int32 {
-  @discover.wasmExportGetCollection(p0, p1, p2, p3, p4)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportAsyncGetSections(
-  event_raw : Int32,
-  waitable : Int32,
-  code : Int32,
-) -> Int32 {
-  @discover.wasmExportAsyncGetSections(event_raw, waitable, code)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportAsyncGetSeriesInfo(
-  event_raw : Int32,
-  waitable : Int32,
-  code : Int32,
-) -> Int32 {
-  @extractor.wasmExportAsyncGetSeriesInfo(event_raw, waitable, code)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetSections() -> Int32 {
-  @discover.wasmExportGetSections()
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetRelatedSeries(
-  p0 : Int32,
-  p1 : Int32,
-  p2 : Int32,
-  p3 : Int32,
-  p4 : Int32,
-) -> Int32 {
-  @extractor.wasmExportGetRelatedSeries(p0, p1, p2, p3, p4)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportGetSeriesEpisodes(
-  p0 : Int32,
-  p1 : Int32,
-  p2 : Int32,
-  p3 : Int32,
-  p4 : Int32,
-) -> Int32 {
-  @extractor.wasmExportGetSeriesEpisodes(p0, p1, p2, p3, p4)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportAsyncGetSeriesEpisodes(
-  event_raw : Int32,
-  waitable : Int32,
-  code : Int32,
-) -> Int32 {
-  @extractor.wasmExportAsyncGetSeriesEpisodes(event_raw, waitable, code)
-}
-
-///|
-#doc(hidden)
 pub fn wasmExportSearch(
   p0 : Int32,
   p1 : Int32,
@@ -140,12 +62,6 @@ pub fn wasmExportSearch(
 
 ///|
 #doc(hidden)
-pub fn wasmExportFilters() -> Int32 {
-  @extractor.wasmExportFilters()
-}
-
-///|
-#doc(hidden)
 pub fn wasmExportAsyncGetSeriesVideos(
   event_raw : Int32,
   waitable : Int32,
@@ -156,32 +72,28 @@ pub fn wasmExportAsyncGetSeriesVideos(
 
 ///|
 #doc(hidden)
-pub fn wasmExportAsyncGetRelatedSeries(
-  event_raw : Int32,
-  waitable : Int32,
-  code : Int32,
-) -> Int32 {
-  @extractor.wasmExportAsyncGetRelatedSeries(event_raw, waitable, code)
+pub fn wasmExportRemoveEntry(p0 : Int32, p1 : Int32) -> Int32 {
+  @tracker.wasmExportRemoveEntry(p0, p1)
 }
 
 ///|
 #doc(hidden)
-pub fn wasmExportAsyncSaveEntry(
+pub fn wasmExportAsyncGetSeriesEpisodes(
   event_raw : Int32,
   waitable : Int32,
   code : Int32,
 ) -> Int32 {
-  @tracker.wasmExportAsyncSaveEntry(event_raw, waitable, code)
+  @extractor.wasmExportAsyncGetSeriesEpisodes(event_raw, waitable, code)
 }
 
 ///|
 #doc(hidden)
-pub fn wasmExportAsyncGetEntry(
+pub fn wasmExportAsyncListEntries(
   event_raw : Int32,
   waitable : Int32,
   code : Int32,
 ) -> Int32 {
-  @tracker.wasmExportAsyncGetEntry(event_raw, waitable, code)
+  @tracker.wasmExportAsyncListEntries(event_raw, waitable, code)
 }
 
 ///|
@@ -214,12 +126,50 @@ pub fn wasmExportSaveEntry(
 
 ///|
 #doc(hidden)
-pub fn wasmExportAsyncRemoveEntry(
+pub fn wasmExportAsyncSaveEntry(
   event_raw : Int32,
   waitable : Int32,
   code : Int32,
 ) -> Int32 {
-  @tracker.wasmExportAsyncRemoveEntry(event_raw, waitable, code)
+  @tracker.wasmExportAsyncSaveEntry(event_raw, waitable, code)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportFilters() -> Int32 {
+  @extractor.wasmExportFilters()
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportAsyncSearch(
+  event_raw : Int32,
+  waitable : Int32,
+  code : Int32,
+) -> Int32 {
+  @extractor.wasmExportAsyncSearch(event_raw, waitable, code)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportAsyncGetRelatedSeries(
+  event_raw : Int32,
+  waitable : Int32,
+  code : Int32,
+) -> Int32 {
+  @extractor.wasmExportAsyncGetRelatedSeries(event_raw, waitable, code)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetSeriesEpisodes(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+  p4 : Int32,
+) -> Int32 {
+  @extractor.wasmExportGetSeriesEpisodes(p0, p1, p2, p3, p4)
 }
 
 ///|
@@ -235,18 +185,18 @@ pub fn wasmExportGetSeriesVideos(
 
 ///|
 #doc(hidden)
-pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
-  @extractor.wasmExportGetSeriesInfo(p0, p1)
+pub fn wasmExportGetSections() -> Int32 {
+  @discover.wasmExportGetSections()
 }
 
 ///|
 #doc(hidden)
-pub fn wasmExportAsyncListEntries(
+pub fn wasmExportAsyncGetSeriesInfo(
   event_raw : Int32,
   waitable : Int32,
   code : Int32,
 ) -> Int32 {
-  @tracker.wasmExportAsyncListEntries(event_raw, waitable, code)
+  @extractor.wasmExportAsyncGetSeriesInfo(event_raw, waitable, code)
 }
 
 ///|
@@ -261,26 +211,76 @@ pub fn wasmExportAsyncFilters(
 
 ///|
 #doc(hidden)
-pub fn wasmExportGetEntry(p0 : Int32, p1 : Int32) -> Int32 {
-  @tracker.wasmExportGetEntry(p0, p1)
-}
-
-///|
-#doc(hidden)
-pub fn wasmExportAsyncSearch(
-  event_raw : Int32,
-  waitable : Int32,
-  code : Int32,
-) -> Int32 {
-  @extractor.wasmExportAsyncSearch(event_raw, waitable, code)
-}
-
-///|
-#doc(hidden)
 pub fn wasmExportAsyncGetCollection(
   event_raw : Int32,
   waitable : Int32,
   code : Int32,
 ) -> Int32 {
   @discover.wasmExportAsyncGetCollection(event_raw, waitable, code)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportAsyncGetEntry(
+  event_raw : Int32,
+  waitable : Int32,
+  code : Int32,
+) -> Int32 {
+  @tracker.wasmExportAsyncGetEntry(event_raw, waitable, code)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportAsyncRemoveEntry(
+  event_raw : Int32,
+  waitable : Int32,
+  code : Int32,
+) -> Int32 {
+  @tracker.wasmExportAsyncRemoveEntry(event_raw, waitable, code)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetCollection(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+  p4 : Int32,
+) -> Int32 {
+  @discover.wasmExportGetCollection(p0, p1, p2, p3, p4)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetSeriesInfo(p0 : Int32, p1 : Int32) -> Int32 {
+  @extractor.wasmExportGetSeriesInfo(p0, p1)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetRelatedSeries(
+  p0 : Int32,
+  p1 : Int32,
+  p2 : Int32,
+  p3 : Int32,
+  p4 : Int32,
+) -> Int32 {
+  @extractor.wasmExportGetRelatedSeries(p0, p1, p2, p3, p4)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportGetEntry(p0 : Int32, p1 : Int32) -> Int32 {
+  @tracker.wasmExportGetEntry(p0, p1)
+}
+
+///|
+#doc(hidden)
+pub fn wasmExportAsyncGetSections(
+  event_raw : Int32,
+  waitable : Int32,
+  code : Int32,
+) -> Int32 {
+  @discover.wasmExportAsyncGetSections(event_raw, waitable, code)
 }

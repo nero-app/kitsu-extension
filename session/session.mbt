@@ -47,7 +47,7 @@ impl FromJson for Token with fn from_json(json, path) {
 }
 
 ///|
-async fn Token::load() -> Result[Token?, @types.Error_] {
+fn Token::load() -> Result[Token?, @types.Error_] {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket
     Err(_) => {
@@ -103,7 +103,7 @@ async fn Token::load() -> Result[Token?, @types.Error_] {
 }
 
 ///|
-async fn Token::store(self : Token) -> Result[Unit, @types.Error_] {
+fn Token::store(self : Token) -> Result[Unit, @types.Error_] {
   let bucket = match @store.open("") {
     Ok(bucket) => bucket
     Err(_) => {
@@ -120,7 +120,7 @@ async fn Token::store(self : Token) -> Result[Unit, @types.Error_] {
   defer bucket.drop()
   let bytes = @utf8.encode(@json.to_json(self).stringify())
   bucket
-  .set(TOKEN_KEY, bytes[0:].to_fixedarray(), None)
+  .set(TOKEN_KEY, bytes[0:].to_fixedarray())
   .map(_ => {
     @logging.log(@logging.Level::TRACE, LOG_CONTEXT, "Saved Kitsu session.")
   })

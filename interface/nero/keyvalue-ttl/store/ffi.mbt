@@ -43,44 +43,25 @@ fn wasmImportMethodBucketListKeys(
 fn wasmImportOpen(p0 : Int32, p1 : Int32, p2 : Int32) -> Int32 = "nero:keyvalue-ttl/store@0.1.0-draft-2026-12-06" "[async-lower]open"
 
 ///|
-#owned(str)
-extern "wasm" fn mbt_ffi_str2ptr(str : String) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0)
-
-///|
-extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
-  #|(func (param i32) (param i32) (result i32)
-  #| local.get 0
-  #| local.get 1 call $moonbit.init_array16
-  #| local.get 0)
+extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0 i32.load)
 
 ///|
 extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load8_u)
 
 ///|
-extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0 i32.load)
-
-///|
-#owned(bytes)
-extern "wasm" fn mbt_ffi_bytes2ptr(bytes : FixedArray[Byte]) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0)
-
-///|
-extern "wasm" fn mbt_ffi_store8(offset : Int32, value : Int32) =
-  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store8)
-
-///|
-extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
-  #|(func (param i32) (result i32) (local i32)
-  #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
-  #| local.tee 1 i32.const 0 call $moonbit.init_array8
-  #| local.get 1)
+extern "wasm" fn mbt_ffi_store32(offset : Int32, value : Int32) =
+  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store)
 
 ///|
 extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 call $moonbit.decref)
+
+///|
+#owned(str)
+extern "wasm" fn mbt_ffi_str2ptr(str : String) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0)
 
 ///|
 extern "wasm" fn mbt_ffi_ptr2bytes(
@@ -93,5 +74,24 @@ extern "wasm" fn mbt_ffi_ptr2bytes(
   #| local.get 0)
 
 ///|
-extern "wasm" fn mbt_ffi_store32(offset : Int32, value : Int32) =
-  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store)
+extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
+  #|(func (param i32) (result i32) (local i32)
+  #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
+  #| local.tee 1 i32.const 0 call $moonbit.init_array8
+  #| local.get 1)
+
+///|
+extern "wasm" fn mbt_ffi_store8(offset : Int32, value : Int32) =
+  #|(func (param i32) (param i32) local.get 0 local.get 1 i32.store8)
+
+///|
+#owned(bytes)
+extern "wasm" fn mbt_ffi_bytes2ptr(bytes : FixedArray[Byte]) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0)
+
+///|
+extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
+  #|(func (param i32) (param i32) (result i32)
+  #| local.get 0
+  #| local.get 1 call $moonbit.init_array16
+  #| local.get 0)

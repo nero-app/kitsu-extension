@@ -78,6 +78,95 @@ pub fn Progress::drop(self : Progress) -> Unit {
 }
 
 ///|
+/// Announces that work has begun.
+///
+/// * `title`: A short description of the work. It stays as given for
+///   the lifetime of the indication.
+/// * `cancellable`: Whether the host offers a way to ask for the work
+///   to stop. When unset, the pollable returned by
+///   `subscribe-cancellation` never becomes ready.
+pub fn Progress::progress(title : String, cancellable : Bool) -> Progress {
+  let ptr = mbt_ffi_str2ptr(title)
+  let result : Int32 = wasmImportConstructorProgress(
+    ptr,
+    title.length(),
+    if cancellable {
+      1
+    } else {
+      0
+    },
+  )
+  let ret = Progress::Progress(result)
+  mbt_ffi_free(ptr)
+  return ret
+}
+
+///|
+/// Revises the indication. May be called as often as the caller likes
+/// for as long as the resource is alive, including after the work has
+/// been asked to stop.
+///
+/// * `message`: Replacement text describing the current step, or
+///   `none` to leave it as it was.
+/// * `percent`: How much of the work is done, from zero to one
+///   hundred, or `none` to leave the extent unstated. What counts as
+///   the whole is for the caller to decide; the host presents the
+///   fraction without interpreting it. Values above one hundred are
+///   treated as one hundred.
+///
+/// When no extent is stated, the host indicates only that the work
+/// continues.
+pub fn Progress::report(
+  self : Progress,
+  message : String?,
+  percent : Byte?,
+) -> Unit {
+  let cleanup_list : Array[Int32] = []
+
+  let Progress(handle) = self
+
+  let (lowered, lowered1, lowered2) = match message {
+    None => (0, 0, 0)
+    Some(payload0) => {
+      let ptr = mbt_ffi_str2ptr(payload0)
+      cleanup_list.push(ptr)
+
+      (1, ptr, payload0.length())
+    }
+  }
+
+  let (lowered5, lowered6) = match percent {
+    None => (0, 0)
+    Some(payload4) => (1, payload4.to_int())
+  }
+  wasmImportMethodProgressReport(
+    handle, lowered, lowered1, lowered2, lowered5, lowered6,
+  )
+
+  cleanup_list.each(mbt_ffi_free)
+}
+
+///|
+/// Waits until the work has been asked to stop.
+///
+/// Nothing is interrupted, and the work is not asked to stop again.
+/// The caller observes this and stops of its own accord, so that it
+/// can release what it holds. A caller that ignores it is not obliged
+/// to stop.
+pub async fn Progress::wait_cancellation(self : Progress) -> Unit {
+  let Progress(handle) = self
+
+  let lower_arg = handle
+
+  let subtask_code = wasmImportMethodProgressWaitCancellation(lower_arg)
+  @async-core.suspend_for_subtask(
+    subtask_code,
+    fn(before_started) { if before_started { () } else { () } },
+    fn() { () },
+  )
+}
+
+///|
 /// Asks for a single line of text.
 ///
 /// * `request`: What is being asked for.
@@ -434,93 +523,4 @@ pub fn notify(severity : Severity, message : String, detail : String?) -> Unit {
   mbt_ffi_free(ptr)
 
   cleanup_list.each(mbt_ffi_free)
-}
-
-///|
-/// Announces that work has begun.
-///
-/// * `title`: A short description of the work. It stays as given for
-///   the lifetime of the indication.
-/// * `cancellable`: Whether the host offers a way to ask for the work
-///   to stop. When unset, the pollable returned by
-///   `subscribe-cancellation` never becomes ready.
-pub fn Progress::progress(title : String, cancellable : Bool) -> Progress {
-  let ptr = mbt_ffi_str2ptr(title)
-  let result : Int32 = wasmImportConstructorProgress(
-    ptr,
-    title.length(),
-    if cancellable {
-      1
-    } else {
-      0
-    },
-  )
-  let ret = Progress::Progress(result)
-  mbt_ffi_free(ptr)
-  return ret
-}
-
-///|
-/// Revises the indication. May be called as often as the caller likes
-/// for as long as the resource is alive, including after the work has
-/// been asked to stop.
-///
-/// * `message`: Replacement text describing the current step, or
-///   `none` to leave it as it was.
-/// * `percent`: How much of the work is done, from zero to one
-///   hundred, or `none` to leave the extent unstated. What counts as
-///   the whole is for the caller to decide; the host presents the
-///   fraction without interpreting it. Values above one hundred are
-///   treated as one hundred.
-///
-/// When no extent is stated, the host indicates only that the work
-/// continues.
-pub fn Progress::report(
-  self : Progress,
-  message : String?,
-  percent : Byte?,
-) -> Unit {
-  let cleanup_list : Array[Int32] = []
-
-  let Progress(handle) = self
-
-  let (lowered, lowered1, lowered2) = match message {
-    None => (0, 0, 0)
-    Some(payload0) => {
-      let ptr = mbt_ffi_str2ptr(payload0)
-      cleanup_list.push(ptr)
-
-      (1, ptr, payload0.length())
-    }
-  }
-
-  let (lowered5, lowered6) = match percent {
-    None => (0, 0)
-    Some(payload4) => (1, payload4.to_int())
-  }
-  wasmImportMethodProgressReport(
-    handle, lowered, lowered1, lowered2, lowered5, lowered6,
-  )
-
-  cleanup_list.each(mbt_ffi_free)
-}
-
-///|
-/// Waits until the work has been asked to stop.
-///
-/// Nothing is interrupted, and the work is not asked to stop again.
-/// The caller observes this and stops of its own accord, so that it
-/// can release what it holds. A caller that ignores it is not obliged
-/// to stop.
-pub async fn Progress::wait_cancellation(self : Progress) -> Unit {
-  let Progress(handle) = self
-
-  let lower_arg = handle
-
-  let subtask_code = wasmImportMethodProgressWaitCancellation(lower_arg)
-  @async-core.suspend_for_subtask(
-    subtask_code,
-    fn(before_started) { if before_started { () } else { () } },
-    fn() { () },
-  )
 }

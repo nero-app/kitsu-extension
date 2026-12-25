@@ -13,11 +13,8 @@ fn wasmImportMethodListenerAddress(p0 : Int32, p1 : Int32) = "nero:portal/callba
 fn wasmImportMethodListenerReceive(p0 : Int32, p1 : Int32) -> Int32 = "nero:portal/callback@0.1.0-draft-2026-12-06" "[async-lower][method]listener.receive"
 
 ///|
-extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
-  #|(func (param i32) (param i32) (result i32)
-  #| local.get 0
-  #| local.get 1 call $moonbit.init_array16
-  #| local.get 0)
+extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0 i32.load)
 
 ///|
 extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
@@ -31,9 +28,12 @@ extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 call $moonbit.decref)
 
 ///|
-extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0 i32.load8_u)
+extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
+  #|(func (param i32) (param i32) (result i32)
+  #| local.get 0
+  #| local.get 1 call $moonbit.init_array16
+  #| local.get 0)
 
 ///|
-extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
-  #|(func (param i32) (result i32) local.get 0 i32.load)
+extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
+  #|(func (param i32) (result i32) local.get 0 i32.load8_u)
