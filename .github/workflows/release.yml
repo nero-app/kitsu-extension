@@ -43,9 +43,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y binaryen
 
       - name: Build component
-        run: |
-          make build
-          mv output.wasm kitsu-extension.wasm
+        run: make build
 
       - name: Upload preview artifact
         if: github.event_name == 'workflow_dispatch'

@@ -16,9 +16,9 @@ build:
 	wasm-opt -Oz --enable-simd --enable-multivalue --enable-bulk-memory --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-nontrapping-float-to-int _build/wasm/release/build/gen/gen.wasm -o _build/gen.opt.wasm
 	wasm-tools component embed wit _build/gen.opt.wasm --encoding utf16 -o _build/embedded.wasm
 	wasm-tools component new _build/embedded.wasm -o _build/component.wasm
-	wasm-tools metadata add --name kitsu-extension --version $(VERSION) _build/component.wasm -o output.wasm
-	wasm-tools validate --features all output.wasm
+	wasm-tools metadata add --name kitsu-extension --version $(VERSION) _build/component.wasm -o kitsu-extension.wasm
+	wasm-tools validate --features all kitsu-extension.wasm
 
 clean:
 	$(MOON) clean
-	rm -f output.wasm
+	rm -f kitsu-extension.wasm
