@@ -8,6 +8,9 @@ const TOKEN_ENDPOINT = "https://kitsu.io/api/oauth/token"
 const TOKEN_KEY = "kitsu.oauth.session"
 
 ///|
+const DECLINED_KEY = "kitsu.oauth.declined"
+
+///|
 priv struct PasswordGrant {
   grant_type : String
   username : String
@@ -244,6 +247,7 @@ async fn login() -> Result[Token, @types.Error_] {
       LOG_CONTEXT,
       "Sign-in stopped without a username.",
     )
+    mark_login_declined()
     return Err(@types.Error_::Unauthorized)
   }
   let password = @interaction.request_text({
@@ -260,10 +264,41 @@ async fn login() -> Result[Token, @types.Error_] {
       LOG_CONTEXT,
       "Sign-in stopped without a password.",
     )
+    mark_login_declined()
     return Err(@types.Error_::Unauthorized)
   }
   let payload = PasswordGrant::{ grant_type: "password", username, password, }
   exchange(payload)
+}
+
+///|
+fn is_login_declined() -> Bool {
+  let bucket = match @store.open("") {
+    Ok(bucket) => bucket
+    Err(_) => return false
+  }
+  defer bucket.drop()
+  bucket.get(DECLINED_KEY) is Ok(Some(_))
+}
+
+///|
+fn mark_login_declined() -> Unit {
+  let bucket = match @store.open("") {
+    Ok(bucket) => bucket
+    Err(_) => return
+  }
+  defer bucket.drop()
+  let _ = bucket.set(DECLINED_KEY, [b'1'])
+}
+
+///|
+fn clear_login_declined() -> Unit {
+  let bucket = match @store.open("") {
+    Ok(bucket) => bucket
+    Err(_) => return
+  }
+  defer bucket.drop()
+  let _ = bucket.delete(DECLINED_KEY)
 }
 
 ///|
@@ -298,9 +333,19 @@ pub async fn access_token(
         )
       Err(error) => return Err(error)
     }
+  } else if is_login_declined() {
+    @logging.log(
+      @logging.Level::TRACE,
+      LOG_CONTEXT,
+      "Skipping Kitsu sign-in prompt because the user previously declined.",
+    )
+    return Err(@types.Error_::Unauthorized)
   }
   match login() {
-    Ok(token) => token.store().map(_ => token.access_token)
+    Ok(token) => {
+      clear_login_declined()
+      token.store().map(_ => token.access_token)
+    }
     Err(error) => Err(error)
   }
 }
